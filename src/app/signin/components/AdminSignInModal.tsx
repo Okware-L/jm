@@ -69,36 +69,6 @@ export default function AdminSignInModal({ onClose }: Props) {
     setStage("verifying");
 
     try {
-      const verifyResponse = await fetch("/api/admin/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim(),
-          password,
-        }),
-      });
-
-      const verifyData = (await verifyResponse.json()) as { ok: boolean; reason?: string };
-
-      if (!verifyData.ok) {
-        if (verifyData.reason === "ip") {
-          setStage("blocked_ip");
-        } else if (verifyData.reason === "email") {
-          setStage("blocked_email");
-        } else if (verifyData.reason === "password") {
-          setStage("credentials");
-          setError("Incorrect admin password.");
-        } else if (verifyData.reason === "config") {
-          setStage("credentials");
-          setError("Admin access is not configured correctly.");
-        } else {
-          setStage("credentials");
-          setError("Access denied. Please try again.");
-        }
-        setLoading(false);
-        return;
-      }
-
       if (!signIn) {
         throw new Error("Clerk sign-in resource unavailable");
       }
@@ -123,6 +93,16 @@ export default function AdminSignInModal({ onClose }: Props) {
 
       if (finalizeResult.error) {
         throw new Error(finalizeResult.error.message || "Clerk could not finalize the admin session");
+      }
+
+      // Authorisation is decided server-side only (role + IP allowlist).
+      const sessionResponse = await fetch("/api/admin/session", { cache: "no-store" });
+      const sessionData = (await sessionResponse.json()) as { ok: boolean; reason?: string | null };
+
+      if (!sessionData.ok) {
+        setStage(sessionData.reason === "ip" ? "blocked_ip" : "blocked_email");
+        setLoading(false);
+        return;
       }
 
       router.push("/admin");
@@ -155,7 +135,7 @@ export default function AdminSignInModal({ onClose }: Props) {
         if (event.target === overlayRef.current) onClose();
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm"
-      style={{ fontFamily: "'DM Sans', sans-serif" }}
+      style={{ fontFamily: "var(--font-sans)" }}
     >
       <div className="relative w-full max-w-sm mx-4 bg-slate-900 border border-slate-700/60 shadow-2xl">
         <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-500 to-transparent" />
@@ -191,7 +171,7 @@ export default function AdminSignInModal({ onClose }: Props) {
 
           {stage === "verifying" && (
             <div className="text-center py-8">
-              <div className="w-8 h-px bg-[#2c5aa0] mx-auto animate-pulse mb-6" />
+              <div className="w-8 h-px bg-[#1a3a73] mx-auto animate-pulse mb-6" />
               <p className="text-[10px] uppercase tracking-[0.22em] text-slate-400">Verifying credentials…</p>
             </div>
           )}
@@ -209,9 +189,9 @@ export default function AdminSignInModal({ onClose }: Props) {
                 </div>
                 <h2
                   className="text-white leading-tight tracking-[-0.02em]"
-                  style={{ fontFamily: "'Cormorant', serif", fontSize: "clamp(1.6rem, 3vw, 2rem)", fontWeight: 300 }}
+                  style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.6rem, 3vw, 2rem)", fontWeight: 300 }}
                 >
-                  Admin <em style={{ fontStyle: "italic", color: "#2c5aa0" }}>Access</em>
+                  Admin <em style={{ fontStyle: "italic", color: "#1a3a73" }}>Access</em>
                 </h2>
                 <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
                   Authorised personnel only. Access is checked server-side, then completed through Clerk.
@@ -269,7 +249,7 @@ export default function AdminSignInModal({ onClose }: Props) {
               <button
                 onClick={() => void handleSignIn()}
                 disabled={loading}
-                className="w-full py-3 text-[11px] uppercase tracking-[0.18em] border border-[#2c5aa0] bg-[#2c5aa0] text-white hover:bg-[#1f467c] transition-colors disabled:opacity-60"
+                className="w-full py-3 text-[11px] uppercase tracking-[0.18em] border border-[#1a3a73] bg-[#1a3a73] text-white hover:bg-[#122b58] transition-colors disabled:opacity-60"
               >
                 {loading ? "Verifying…" : "Continue to Admin"}
               </button>

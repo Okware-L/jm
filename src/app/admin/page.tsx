@@ -21,18 +21,18 @@ export default function AdminPage() {
 
 function LoadingScreen({ label }: { label: string }) {
   return (
-    <div className="min-h-screen bg-[#0f172a] flex items-center justify-center">
+    <div className="min-h-screen bg-[#0a1630] flex items-center justify-center">
       <div className="text-center space-y-4">
         {/* Animated mark */}
         <div className="relative w-10 h-10 mx-auto">
-          <div className="absolute inset-0 border border-[#2c5aa0]/30 animate-ping" />
-          <div className="absolute inset-2 bg-[#2c5aa0]/20 border border-[#2c5aa0]/50" />
+          <div className="absolute inset-0 border border-[#1a3a73]/30 animate-ping" />
+          <div className="absolute inset-2 bg-[#1a3a73]/20 border border-[#1a3a73]/50" />
         </div>
         <div className="space-y-1.5">
           <p className="text-[11px] uppercase tracking-[0.28em] text-slate-500">{label}</p>
           <p
             className="text-2xl font-light text-slate-300"
-            style={{ fontFamily: "'Cormorant', serif" }}
+            style={{ fontFamily: "var(--font-serif)" }}
           >
             JM-Qafri
           </p>

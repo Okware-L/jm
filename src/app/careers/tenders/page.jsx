@@ -1,15 +1,13 @@
 "use client";
 
+import PageHero from "@/components/ds/PageHero";
+import { readContent } from "@/lib/api-client";
 import React from "react";
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { CardFooter } from "@/components/ui/card";
 import Image from "next/image";
-import { db } from "../../../../firebseConfig";
-import { collection, getDocs } from "firebase/firestore";
 import { useEffect, useState } from "react";
 
 import {
@@ -103,16 +101,11 @@ const TendersPage = () => {
   const [tenders, setTenders] = useState([]);
 
   const getTenders = async () => {
-    const col = collection(db, "tenders");
-    const snapshot = await getDocs(col);
-    setTenders(
-      snapshot.docs.map((doc) => {
-        return {
-          id: doc.id,
-          ...doc.data(),
-        };
-      })
-    );
+    try {
+      setTenders(await readContent("tenders"));
+    } catch (error) {
+      console.error("Failed to load tenders", error);
+    }
   };
 
   useEffect(() => {
@@ -120,33 +113,17 @@ const TendersPage = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-100 ">
-      <Navbar />
-      <div className="min-h-screen bg-gray-100 px-5 py-8 text-black">
-        <div className="w-full pt-20 sm:text">
-          <div className="container grid max-w-6xl gap-6 px-4 py-6 lg:gap-10 lg:px-6 lg:py-12 ">
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <h1 className="text-3xl font-light tracking-tighter sm:text-5xl text-black">
-                  JM-Qafri Methuselah tenders.
-                </h1>
-                <p className="max-w-3xl text-gray-900 font-extralight last:md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Welcome to our tenders section where you can explore various
-                  opportunities for procurement and partnerships. Below are the
-                  categories of tenders currently available.
-                </p>
-                <div className="text-black py-5"></div>
-              </div>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Input id="search" placeholder="Search for tenders" />
-                </div>
-                <div className="flex items-center space-x-2">
-                  <button className="btn btn-wide ">Search</button>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className="min-h-screen bg-paper">
+      <PageHero
+        eyebrow="Careers · Tenders"
+        title={<>JM-Qafri Methuselah <em>tenders</em></>}
+        seed={61}
+        lede="Explore opportunities for procurement and partnerships. Below are the categories of tenders currently available."
+      />
+      <div className="min-h-screen bg-paper px-5 py-10 text-ink">
+        <div className="container-x pb-8">
+          <label htmlFor="search" className="eyebrow mb-3 block text-slate-500">Search tenders</label>
+          <Input id="search" placeholder="Search for tenders" className="max-w-xl" />
         </div>
 
         {tenders.map((tender) => (
@@ -159,7 +136,6 @@ const TendersPage = () => {
           />
         ))}
       </div>
-      <Footer />
     </div>
   );
 };

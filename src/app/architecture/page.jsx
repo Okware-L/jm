@@ -1,16 +1,13 @@
+import PageHero from "@/components/ds/PageHero";
 import React from 'react'
-import Footer from '../../components/Footer'
 import Link from 'next/link'
 import Image from 'next/image'
 
 const page = () => {
   return (
-    <div className='min-h-screen bg-gray-100'>
-      <div className='p-5 pt-40 text-black'>
-        <h1 className='text-center text-2xl sm:text-5xl font-extralight'>The JM-Qafri Methuselah Architecture Competition</h1>
-        <div className='flex justify-center items-center my-10'>
-        <Image src="/archi.jpg" alt="hm" width="800" height="500"/>
-        </div>
+    <div className='min-h-screen bg-paper'>
+      <PageHero eyebrow="Architecture contest" title={<>The JM-Qafri Methuselah <em>Architecture Competition</em></>} seed={89} />
+      <div className='container-x max-w-4xl py-14 text-ink'>
         <div className='my-5 space-y-5 md:px-10'>
           <h2 className='text-left text-normal sm:text-3xl font-extralight my-10'>Submission Instructions for the Jmqafri Project</h2>
 
@@ -378,7 +375,6 @@ const page = () => {
         </div>
 
       </div>
-      <Footer />
     </div>
   )
 }

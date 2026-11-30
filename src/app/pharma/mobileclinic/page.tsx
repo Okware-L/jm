@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Variants } from "framer-motion";
-import Footer from "@/components/Footer";
 
 const fadeIn: Variants = {
   initial: { opacity: 0, y: 20 },
@@ -29,7 +28,7 @@ const MobileClinicPage = () => {
           <h1 className="mb-4 py-3 text-6xl font-normal text-indigo-950">
             Bridging the Healthcare Gap:
           </h1>
-          <h2 className="mb-2 text-3xl font-light text-indigo-900">
+          <h2 className="mb-2 text-3xl font-light text-brand">
             Mobile Clinics for Underserved Communities
           </h2>
           <p className="py-8 text-lg font-light text-slate-700">
@@ -72,11 +71,11 @@ const MobileClinicPage = () => {
             ].map((objective, index) => (
               <motion.div
                 key={index}
-                className="rounded-lg bg-indigo-100 p-6 shadow"
+                className="rounded-lg bg-paper-2 p-6 shadow"
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
               >
-                <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+                <h3 className="mb-2 text-2xl font-normal text-brand">
                   {index + 1}. {objective.title}
                 </h3>
                 <p className="font-light text-slate-700">{objective.content}</p>
@@ -95,8 +94,8 @@ const MobileClinicPage = () => {
             Strategic Deployment: Reaching Those in Need
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="rounded-lg bg-indigo-100 p-6 shadow">
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+            <div className="rounded-lg bg-paper-2 p-6 shadow">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Data-Driven Approach
               </h3>
               <p className="font-light text-slate-700">
@@ -104,8 +103,8 @@ const MobileClinicPage = () => {
                 targeted resource allocation and maximum impact.
               </p>
             </div>
-            <div className="rounded-lg bg-indigo-100 p-6 shadow">
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+            <div className="rounded-lg bg-paper-2 p-6 shadow">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Targeted Deployment
               </h3>
               <p className="font-light text-slate-700">
@@ -161,7 +160,7 @@ const MobileClinicPage = () => {
                     objectFit="cover"
                   />
                 </div>
-                <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+                <h3 className="mb-2 text-2xl font-normal text-brand">
                   {service.title}
                 </h3>
                 <p className="font-light text-slate-700">{service.content}</p>
@@ -181,7 +180,7 @@ const MobileClinicPage = () => {
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
-              <h3 className="mb-4 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-4 text-2xl font-normal text-brand">
                 Building Trust and Partnerships
               </h3>
               <ul className="list-inside list-disc space-y-2 font-light text-slate-700">
@@ -198,7 +197,7 @@ const MobileClinicPage = () => {
               </ul>
             </div>
             <div>
-              <h3 className="mb-4 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-4 text-2xl font-normal text-brand">
                 Enhancing Efficiency and Reach
               </h3>
               <ul className="list-inside list-disc space-y-2 font-light text-slate-700">
@@ -242,9 +241,9 @@ const MobileClinicPage = () => {
             ].map((metric, index) => (
               <div
                 key={index}
-                className="rounded-lg bg-indigo-100 p-4 text-center shadow"
+                className="rounded-lg bg-paper-2 p-4 text-center shadow"
               >
-                <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+                <h3 className="mb-2 text-2xl font-normal text-brand">
                   {metric.title}
                 </h3>
                 <p className="font-light text-slate-700">{metric.content}</p>
@@ -282,11 +281,11 @@ const MobileClinicPage = () => {
             ].map((action, index) => (
               <motion.div
                 key={index}
-                className="rounded-lg bg-indigo-100 p-6 shadow"
+                className="rounded-lg bg-paper-2 p-6 shadow"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+                <h3 className="mb-2 text-2xl font-normal text-brand">
                   {action.title}
                 </h3>
                 <p className="mb-4 font-light text-slate-700">
@@ -300,7 +299,6 @@ const MobileClinicPage = () => {
           </div>
         </motion.section>
       </div>
-      <Footer />
     </div>
   );
 };

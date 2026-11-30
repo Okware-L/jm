@@ -1,7 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import EligibilityBanner from "@/components/markets/EligibilityBanner";
 import SwapPanel from "@/components/markets/SwapPanel";
 import { getSectorMarket, sectorMarkets } from "@/lib/market-data";
@@ -22,7 +20,6 @@ export default async function MarketTradePage({
 
   return (
     <div className="min-h-screen bg-[var(--white)]">
-      <Navbar />
 
       <main>
         <section className="px-6 bg-teal-50 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(48px,7vw,88px)] border-b border-[var(--line)]">
@@ -86,7 +83,6 @@ export default async function MarketTradePage({
         </section>
       </main>
 
-      <Footer />
     </div>
   );
 }

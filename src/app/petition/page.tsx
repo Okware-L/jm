@@ -1,27 +1,12 @@
 "use client";
 
+import PageHero from "@/components/ds/PageHero";
+import { apiFetch, submitForm } from "@/lib/api-client";
 import React, { useState, useEffect } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { initializeApp } from "firebase/app";
-import { getFirestore, collection, addDoc, getDocs } from "firebase/firestore";
 import { motion } from "framer-motion";
-import Footer from "@/components/Footer";
-
-// Firebase configuration (as before)
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-  measurementId: "G-5E9XBNR537",
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
 
 export default function EnhancedPetitionPage() {
   const [signatureCount, setSignatureCount] = useState(0);
@@ -36,8 +21,8 @@ export default function EnhancedPetitionPage() {
 
   async function getSignatureCount() {
     try {
-      const querySnapshot = await getDocs(collection(db, "petitions"));
-      setSignatureCount(querySnapshot.size);
+      const { count } = await apiFetch<{ count: number }>("/api/public/content/petitionCount");
+      setSignatureCount(count);
     } catch (err) {
       console.error("Error getting signature count:", err);
       setErrorMsg("Failed to get signature count. Please try again later.");
@@ -52,11 +37,7 @@ export default function EnhancedPetitionPage() {
     }
 
     try {
-      await addDoc(collection(db, "petitions"), {
-        name,
-        email,
-        timestamp: new Date(),
-      });
+      await submitForm("petition", { name, email });
       setSuccessMsg("Thank you for signing the petition!");
       setName("");
       setEmail("");
@@ -69,17 +50,9 @@ export default function EnhancedPetitionPage() {
 
   return (
     <>
-      <div className="min-h-screen bg-slate-50 pt-32">
+      <PageHero eyebrow="Petition" title={<>Free annual healthcare via <em>mobile clinics</em></>} seed={73} lede="A petition for mandatory annual free healthcare via mobile clinics for Kenyans." />
+      <div className="min-h-screen bg-paper">
         <div className="container mx-auto px-4 py-12">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-8 text-center text-4xl font-bold text-blue-800"
-          >
-            Petition for Mandatory Annual Free Healthcare via Mobile Clinics for
-            Kenyans
-          </motion.h1>
 
           <div className="grid gap-8 md:grid-cols-2">
             <div>
@@ -87,9 +60,9 @@ export default function EnhancedPetitionPage() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="mb-8 rounded-lg bg-white p-6 shadow-md"
+                className="mb-8 border border-rule bg-white p-6"
               >
-                <h2 className="mb-4 text-2xl font-semibold text-blue-700">
+                <h2 className="mb-4 text-2xl font-semibold text-brand">
                   Our Vision
                 </h2>
                 <p className="mb-4">
@@ -113,9 +86,9 @@ export default function EnhancedPetitionPage() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.4 }}
-                className="mb-8 rounded-lg bg-white p-6 shadow-md"
+                className="mb-8 border border-rule bg-white p-6"
               >
-                <h2 className="mb-4 text-2xl font-semibold text-blue-700">
+                <h2 className="mb-4 text-2xl font-semibold text-brand">
                   The Importance of Mobile Clinics in Kenya
                 </h2>
                 <p className="mb-4">
@@ -155,9 +128,9 @@ export default function EnhancedPetitionPage() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.6 }}
-                className="mb-8 rounded-lg bg-white p-6 shadow-md"
+                className="mb-8 border border-rule bg-white p-6"
               >
-                <h2 className="mb-4 text-2xl font-semibold text-blue-700">
+                <h2 className="mb-4 text-2xl font-semibold text-brand">
                   Funding and Implementation
                 </h2>
                 <p>
@@ -174,9 +147,9 @@ export default function EnhancedPetitionPage() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.8 }}
-                className="mb-8 rounded-lg bg-white p-6 shadow-md"
+                className="mb-8 border border-rule bg-white p-6"
               >
-                <h2 className="mb-4 text-2xl font-semibold text-blue-700">
+                <h2 className="mb-4 text-2xl font-semibold text-brand">
                   Call to Action
                 </h2>
                 <p className="mb-4">
@@ -197,9 +170,9 @@ export default function EnhancedPetitionPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 1 }}
-                className="rounded-lg bg-blue-50 p-6 shadow-md"
+                className="rounded-lg bg-paper-2 p-6 shadow-md"
               >
-                <h2 className="mb-4 text-2xl font-semibold text-blue-700">
+                <h2 className="mb-4 text-2xl font-semibold text-brand">
                   Sign the Petition
                 </h2>
                 <p className="mb-4 font-bold">
@@ -249,9 +222,9 @@ export default function EnhancedPetitionPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 1.2 }}
-            className="mt-12 rounded-lg bg-white p-6 shadow-md"
+            className="mt-12 border border-rule bg-white p-6"
           >
-            <h2 className="mb-4 text-2xl font-semibold text-blue-700">
+            <h2 className="mb-4 text-2xl font-semibold text-brand">
               Additional Considerations
             </h2>
             <ul className="list-disc space-y-2 pl-6">
@@ -275,7 +248,6 @@ export default function EnhancedPetitionPage() {
           </motion.section>
         </div>
       </div>
-      <Footer />
     </>
   );
 }

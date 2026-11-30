@@ -1,5 +1,6 @@
 "use client";
 
+import { submitForm } from "@/lib/api-client";
 import { useState, ChangeEvent, FormEvent } from "react";
 import {
   CardTitle,
@@ -12,8 +13,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { db } from "../../firebseConfig";
-import { collection, addDoc } from "firebase/firestore";
 import { toast } from "sonner";
 
 interface FormData {
@@ -53,11 +52,7 @@ export default function Contact() {
     }
 
     try {
-      const docRef = await addDoc(collection(db, "contacts"), {
-        ...formData,
-        timestamp: new Date(),
-      });
-      console.log("Document written with ID: ", docRef.id);
+      await submitForm("contact", formData);
 
       toast("Thank you, we will get back to you.", { duration: 5000 });
 

@@ -1,18 +1,8 @@
 "use client";
 
 // components/ContactFormSubmissions.tsx
+import { adminData } from "@/lib/api-client";
 import React, { useEffect, useState } from "react";
-import { db } from "../../../../firebseConfig";
-import {
-  collection,
-  getDocs,
-  deleteDoc,
-  doc,
-  query,
-  orderBy,
-  limit,
-} from "firebase/firestore";
-import { Timestamp } from "firebase/firestore";
 
 interface Submission {
   id: string;
@@ -20,7 +10,7 @@ interface Submission {
   lastName: string;
   email: string;
   message: string;
-  timestamp: Timestamp;
+  timestamp: string;
 }
 
 const ContactFormSubmissions: React.FC = () => {
@@ -29,16 +19,10 @@ const ContactFormSubmissions: React.FC = () => {
 
   const fetchSubmissions = async () => {
     try {
-      const q = query(
-        collection(db, "contacts"),
-        orderBy("timestamp", "desc"),
-        limit(100),
-      );
-      const querySnapshot = await getDocs(q);
-      const submissionsData: Submission[] = querySnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Submission[];
+      const all = await adminData.list<Submission>("contacts");
+      const submissionsData = all
+        .sort((x, y) => String(y.timestamp ?? "").localeCompare(String(x.timestamp ?? "")))
+        .slice(0, 100);
       setSubmissions(submissionsData);
     } catch (error) {
       console.error("Error fetching submissions: ", error);
@@ -53,7 +37,7 @@ const ContactFormSubmissions: React.FC = () => {
 
   const handleDelete = async (id: string) => {
     try {
-      await deleteDoc(doc(db, "contacts", id));
+      await adminData.remove("contacts", id);
       setSubmissions((prevSubmissions) =>
         prevSubmissions.filter((submission) => submission.id !== id),
       );
@@ -110,7 +94,7 @@ const ContactFormSubmissions: React.FC = () => {
                 </td>
                 <td className="whitespace-nowrap px-6 py-4">
                   {new Date(
-                    submission.timestamp.seconds * 1000,
+                    new Date(submission.timestamp).getTime(),
                   ).toLocaleString()}
                 </td>
                 <td className="whitespace-nowrap px-6 py-4">

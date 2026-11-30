@@ -1,31 +1,24 @@
 "use client";
 
+import PageHero from "@/components/ds/PageHero";
+import { readContent } from "@/lib/api-client";
 import React from "react";
-import Navbar from "../../components/Navbar";
-import Footer from "../../components/Footer";
 import { CardContent, CardFooter, Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import Image from "next/image";
 //import Create from '../../components/createJob'
-import { db } from "../../../firebseConfig";
-import { collection, getDocs } from "firebase/firestore";
 import { useEffect, useState } from "react";
 
 const Page = () => {
   const [jobs, setJobs] = useState([]);
 
   const getJobs = async () => {
-    const col = collection(db, "jobs");
-    const snapshot = await getDocs(col);
-    setJobs(
-      snapshot.docs.map((doc) => {
-        return {
-          id: doc.id,
-          ...doc.data(),
-        };
-      }),
-    );
+    try {
+      setJobs(await readContent("jobs"));
+    } catch (error) {
+      console.error("Failed to load jobs", error);
+    }
   };
 
   useEffect(() => {
@@ -33,34 +26,21 @@ const Page = () => {
   }, []);
   return (
     <>
-      <div className="min-h-screen bg-gray-100">
+      <div className="min-h-screen bg-paper">
 
-        <div className="sm:text w-full pt-40">
-          <div className="container grid max-w-6xl gap-6 px-4 py-6 lg:gap-10 lg:px-6 lg:py-12">
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <h1 className="text-3xl font-light tracking-tighter text-black sm:text-5xl">
-                  Search for jobs and internships with JM-Qafri & NWCV.
-                </h1>
-                <p className="max-w-3xl font-extralight text-gray-900 last:md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Discover the role that is right for you.
-                </p>
-                <div className="py-5 text-black">
-                  <Link href="/careers/tenders">
-                    <h1>See Available Tenders</h1>
-                  </Link>
-                </div>
-              </div>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Input id="search" placeholder="Search for jobs" />
-                </div>
-                <div className="flex items-center space-x-2">
-                  <button className="btn btn-wide">Search</button>
-                </div>
-              </div>
-            </div>
-          </div>
+        <PageHero
+          eyebrow="Careers"
+          title={<>Roles &amp; <em>internships</em></>}
+          seed={59}
+          lede="Search for jobs and internships with JM-Qafri & NWCV. Discover the role that is right for you."
+        >
+          <Link href="/careers/tenders" className="inline-flex items-center gap-3 border-b border-brass-light pb-1 text-[12px] font-medium uppercase tracking-[0.14em] text-paper hover:text-brass-light">
+            See available tenders
+          </Link>
+        </PageHero>
+        <div className="container-x py-10">
+          <label htmlFor="search" className="eyebrow mb-3 block text-slate-500">Search roles</label>
+          <Input id="search" placeholder="Search for jobs" className="max-w-xl" />
         </div>
         <div className="w-full space-y-2 px-5 sm:space-y-6">
           {jobs.map((job) => (
@@ -126,7 +106,6 @@ const Page = () => {
           ))}
         </div>
 
-        <Footer />
       </div>
     </>
   );

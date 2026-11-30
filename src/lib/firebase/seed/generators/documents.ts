@@ -1,5 +1,5 @@
 // lib/firebase/seed/generators/documents.ts
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp } from 'firebase-admin/firestore';
 import { Document, DocumentSigner } from '../../types';
 import { faker } from '@faker-js/faker';
 

@@ -1,19 +1,4 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body>
-        <Navbar />
-        {children}
-
-        <Footer />
-      </body>
-    </html>
-  );
+// The root layout already provides <html> and <body>; this layout must not repeat them.
+export default function BlogLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <>{children}</>;
 }

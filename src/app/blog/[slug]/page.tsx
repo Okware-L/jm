@@ -1,10 +1,11 @@
 import React from "react";
-import { collection, query, where, getDocs } from "firebase/firestore";
-import { db } from "../../../../firebseConfig";
-import { Card, CardContent } from "@/components/ui/card";
+import type { Metadata } from "next";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import ContourField from "@/components/art/ContourField";
+import { repo } from "@/lib/server/repo";
 import { User, Calendar, Clock } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import ShareButtons from "../components/ShareButtons"; // We'll create this client component
 import { BlogPostRecord, findSeededBlogPostBySlug } from "@/lib/blog-content";
 
@@ -19,15 +20,11 @@ async function getPost(slug: string): Promise<BlogPostRecord | null> {
       return seededPost;
     }
 
-    const blogsCollection = collection(db, "blogs");
-    const q = query(blogsCollection, where("slug", "==", slug));
-    const querySnapshot = await getDocs(q);
+    const [data] = await repo.list<Record<string, any>>("blogs", [{ field: "slug", op: "==", value: slug }]);
 
-    if (!querySnapshot.empty) {
-      const doc = querySnapshot.docs[0];
-      const data = doc.data();
+    if (data) {
       return {
-        id: doc.id,
+        id: data.id,
         title: data.title,
         content: data.content,
         slug: data.slug,
@@ -40,7 +37,6 @@ async function getPost(slug: string): Promise<BlogPostRecord | null> {
           String(data.content || "").replace(/<[^>]+>/g, " ").slice(0, 180).trim(),
       };
     } else {
-      console.log("No such document!");
       return null;
     }
   } catch (error) {
@@ -49,56 +45,54 @@ async function getPost(slug: string): Promise<BlogPostRecord | null> {
   }
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPost(slug);
+  if (!post) return { title: "Article not found" };
+  return {
+    title: post.title,
+    description: post.excerpt.replace(/<[^>]+>/g, " ").trim(),
+    openGraph: post.coverImage ? { images: [post.coverImage] } : undefined,
+  };
+}
+
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
   const post = await getPost(slug);
 
-  if (!post) {
-    return <div className="mt-8 text-center">Post not found</div>;
-  }
+  if (!post) notFound();
 
   return (
-    <div className="min-h-screen bg-teal-50 text-slate-900">
-      <section className="border-b border-slate-200 px-6 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(40px,6vw,64px)]">
-        <Link href="/blog">
-          <Button variant="ghost" className="mb-8 px-0 font-sans text-[11px] uppercase tracking-[0.18em] text-slate-500 hover:bg-transparent hover:text-slate-900">
-            ← Back to Journal
-          </Button>
-        </Link>
-        <div className="max-w-5xl">
-          <p className="mb-4 font-sans text-[11px] uppercase tracking-[0.24em] text-slate-500">
-            {post.category}
-          </p>
-          <h1 className="font-serif text-[clamp(2.6rem,6vw,5.4rem)] font-light tracking-[-0.04em] leading-[1.02]">
-            {post.title}
-          </h1>
-          <div className="mt-8 flex flex-wrap items-center gap-5 font-sans text-[12px] uppercase tracking-[0.14em] text-slate-500">
-            <span className="flex items-center">
-              <User size={16} className="mr-2" /> {post.author}
-            </span>
-            <span className="flex items-center">
-              <Calendar size={16} className="mr-2" /> {post.date}
-            </span>
-            <span className="flex items-center">
-              <Clock size={16} className="mr-2" /> {post.readingTime} min read
-            </span>
+    <article className="min-h-screen bg-paper text-ink">
+      <header className="on-ink relative isolate overflow-hidden bg-ink text-paper">
+        <ContourField seed={37} rings={12} peaks={2} stroke="#7e93bd" className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-[0.2]" />
+        <div className="container-x max-w-5xl pb-14 pt-[calc(var(--header-h)+clamp(40px,6vw,88px))]">
+          <Link href="/blog" className="eyebrow inline-flex items-center gap-3 text-paper/60 hover:text-white">← The Journal</Link>
+          <p className="eyebrow eyebrow-rule mb-5 mt-10 text-brass-light">{post.category}</p>
+          <h1 className="display text-[clamp(2.2rem,5vw,4.4rem)] text-paper">{post.title}</h1>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] uppercase tracking-[0.14em] text-paper/60">
+            <span className="flex items-center"><User size={14} className="mr-2" /> {post.author}</span>
+            <span className="flex items-center"><Calendar size={14} className="mr-2" /> {post.date}</span>
+            <span className="flex items-center"><Clock size={14} className="mr-2" /> {post.readingTime} min read</span>
           </div>
         </div>
-      </section>
+      </header>
 
-      <section className="px-6 md:px-[var(--pad-x)] py-[var(--section-y)]">
-        <Card className="mx-auto max-w-5xl overflow-hidden rounded-none border-slate-200 bg-white shadow-none">
-          <CardContent className="p-0">
-            <div
-              className="blog-content prose prose-lg max-w-none px-6 py-10 md:px-12 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--accent)] [&_blockquote]:pl-6 [&_h2]:font-serif [&_h2]:font-light [&_h2]:tracking-[-0.02em] [&_li]:font-light [&_ol]:font-light [&_p]:font-light [&_p]:leading-[1.95] [&_ul]:font-light"
-              dangerouslySetInnerHTML={{ __html: post.content }}
-            />
-          </CardContent>
-        </Card>
-        <div className="mx-auto mt-8 flex max-w-5xl justify-end">
+      {post.coverImage && !post.content.includes('class="video"') && (
+        <div className="container-x -mt-1 max-w-5xl">
+          <figure className="relative aspect-[16/9] overflow-hidden bg-ink shadow-[0_30px_60px_-30px_rgba(10,22,48,0.5)]">
+            <Image src={post.coverImage} alt={post.coverAlt ?? ""} fill priority sizes="(min-width: 1024px) 960px, 100vw" className="object-cover" />
+          </figure>
+        </div>
+      )}
+
+      <section className="container-x max-w-[52rem] py-[clamp(48px,7vw,96px)]">
+        <div className="blog-content" dangerouslySetInnerHTML={{ __html: post.content }} />
+        <div className="mt-14 flex items-center justify-between gap-6 border-t border-rule pt-8">
+          <Link href="/blog" className="eyebrow text-brand hover:text-ink">← All articles</Link>
           <ShareButtons title={post.title} />
         </div>
       </section>
-    </div>
+    </article>
   );
 }

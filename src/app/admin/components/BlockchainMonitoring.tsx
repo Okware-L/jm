@@ -1,15 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  getFirestore,
-  collection,
-  onSnapshot,
-  query,
-  orderBy,
-  limit,
-  Timestamp,
-} from "firebase/firestore";
+import { adminData } from "@/lib/api-client";
 
 interface Transaction {
   id: string;
@@ -23,7 +15,7 @@ interface Transaction {
   txHash?: string;
   userId?: string;
   userLabel?: string;
-  createdAt: Timestamp | null;
+  createdAt: string | null;
 }
 
 interface YieldPool {
@@ -35,7 +27,7 @@ interface YieldPool {
   duration: number;
   active: boolean;
   participantCount: number;
-  createdAt: Timestamp | null;
+  createdAt: string | null;
 }
 
 const TX_STATUS_STYLES = {
@@ -57,7 +49,6 @@ const short = (addr?: string) =>
   addr ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : "—";
 
 export default function BlockchainMonitoring() {
-  const db = getFirestore();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [yieldPools, setYieldPools] = useState<YieldPool[]>([]);
   const [loadingTx, setLoadingTx] = useState(true);
@@ -66,26 +57,17 @@ export default function BlockchainMonitoring() {
   const [txFilter, setTxFilter] = useState<Transaction["status"] | "all">("all");
 
   useEffect(() => {
-    const q = query(
-      collection(db, "transactions"),
-      orderBy("createdAt", "desc"),
-      limit(100)
-    );
-    const unsub = onSnapshot(q, (snap) => {
-      setTransactions(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Transaction)));
-      setLoadingTx(false);
-    });
-    return () => unsub();
-  }, [db]);
-
-  useEffect(() => {
-    const q = query(collection(db, "yield_pools"), orderBy("createdAt", "desc"));
-    const unsub = onSnapshot(q, (snap) => {
-      setYieldPools(snap.docs.map((d) => ({ id: d.id, ...d.data() } as YieldPool)));
-      setLoadingPools(false);
-    });
-    return () => unsub();
-  }, [db]);
+    const byNewest = <T extends { createdAt: string | null }>(items: T[]) =>
+      items.sort((x, y) => String(y.createdAt ?? "").localeCompare(String(x.createdAt ?? "")));
+    adminData.list<Transaction>("transactions")
+      .then((items) => setTransactions(byNewest(items).slice(0, 100)))
+      .catch((error) => console.error("Failed to load transactions", error))
+      .finally(() => setLoadingTx(false));
+    adminData.list<YieldPool>("yield_pools")
+      .then((items) => setYieldPools(byNewest(items)))
+      .catch((error) => console.error("Failed to load yield pools", error))
+      .finally(() => setLoadingPools(false));
+  }, []);
 
   const filteredTx =
     txFilter === "all" ? transactions : transactions.filter((t) => t.status === txFilter);
@@ -95,9 +77,9 @@ export default function BlockchainMonitoring() {
   const pendingCount = transactions.filter((t) => t.status === "pending").length;
   const failedCount = transactions.filter((t) => t.status === "failed").length;
 
-  const formatDate = (ts: Timestamp | null) => {
+  const formatDate = (ts: string | null) => {
     if (!ts) return "—";
-    return ts.toDate().toLocaleString("en-KE", {
+    return new Date(ts).toLocaleString("en-KE", {
       day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
     });
   };
@@ -110,7 +92,7 @@ export default function BlockchainMonitoring() {
           Blockchain Monitoring
           <span className="inline-block ml-3 h-px w-12 bg-slate-200 align-middle" />
         </p>
-        <h2 className="font-['Cormorant'] font-light text-3xl text-slate-900 tracking-tight">
+        <h2 className="font-serif font-light text-3xl text-slate-900 tracking-tight">
           Transactions & Yield Pools
         </h2>
       </div>
@@ -118,19 +100,19 @@ export default function BlockchainMonitoring() {
       {/* KPI strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-slate-200 border border-slate-200">
         <div className="bg-white px-5 py-4">
-          <p className="text-2xl font-['Cormorant'] font-light text-[#2c5aa0]">{transactions.length}</p>
+          <p className="text-2xl font-serif font-light text-[#1a3a73]">{transactions.length}</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5">Total Transactions</p>
         </div>
         <div className="bg-white px-5 py-4">
-          <p className="text-2xl font-['Cormorant'] font-light text-emerald-600">{confirmedCount}</p>
+          <p className="text-2xl font-serif font-light text-emerald-600">{confirmedCount}</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5">Confirmed</p>
         </div>
         <div className="bg-white px-5 py-4">
-          <p className="text-2xl font-['Cormorant'] font-light text-amber-600">{pendingCount}</p>
+          <p className="text-2xl font-serif font-light text-amber-600">{pendingCount}</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5">Pending</p>
         </div>
         <div className="bg-white px-5 py-4">
-          <p className="text-2xl font-['Cormorant'] font-light text-slate-600">
+          <p className="text-2xl font-serif font-light text-slate-600">
             {totalStaked.toLocaleString()}
           </p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5">Total Value Locked</p>
@@ -170,7 +152,7 @@ export default function BlockchainMonitoring() {
             onClick={() => setActiveTab(t.key as typeof activeTab)}
             className={`text-[11px] uppercase tracking-[0.14em] pb-3 transition-colors border-b-2 -mb-px ${
               activeTab === t.key
-                ? "border-[#2c5aa0] text-[#2c5aa0]"
+                ? "border-[#1a3a73] text-[#1a3a73]"
                 : "border-transparent text-slate-400 hover:text-slate-700"
             }`}
           >
@@ -190,7 +172,7 @@ export default function BlockchainMonitoring() {
                 onClick={() => setTxFilter(f)}
                 className={`text-[10px] uppercase tracking-[0.14em] px-3 py-1 border transition-colors ${
                   txFilter === f
-                    ? "border-[#2c5aa0] text-[#2c5aa0] bg-[#2c5aa0]/5"
+                    ? "border-[#1a3a73] text-[#1a3a73] bg-[#1a3a73]/5"
                     : "border-slate-200 text-slate-400 hover:border-slate-300"
                 }`}
               >
@@ -207,7 +189,7 @@ export default function BlockchainMonitoring() {
             </div>
           ) : filteredTx.length === 0 ? (
             <div className="py-12 text-center border border-slate-200">
-              <p className="font-['Cormorant'] font-light text-2xl text-slate-400">No transactions recorded</p>
+              <p className="font-serif font-light text-2xl text-slate-400">No transactions recorded</p>
               <p className="text-[11px] uppercase tracking-[0.14em] text-slate-300 mt-2">
                 Transactions will appear as the platform processes activity
               </p>
@@ -241,7 +223,7 @@ export default function BlockchainMonitoring() {
                   <div className="col-span-2 font-mono text-xs text-slate-500 truncate">{short(tx.fromWallet)}</div>
                   <div className="col-span-2 font-mono text-xs text-slate-500 truncate">{short(tx.toWallet)}</div>
                   <div className="col-span-2">
-                    <span className="font-['Cormorant'] text-base text-slate-800">{(tx.amount || 0).toLocaleString()}</span>
+                    <span className="font-serif text-base text-slate-800">{(tx.amount || 0).toLocaleString()}</span>
                     <span className="text-xs text-slate-400 ml-1">{tx.currency || "USD"}</span>
                   </div>
                   <div className="col-span-2">
@@ -268,7 +250,7 @@ export default function BlockchainMonitoring() {
             </div>
           ) : yieldPools.length === 0 ? (
             <div className="py-12 text-center border border-slate-200">
-              <p className="font-['Cormorant'] font-light text-2xl text-slate-400">No yield pools configured</p>
+              <p className="font-serif font-light text-2xl text-slate-400">No yield pools configured</p>
               <p className="text-[11px] uppercase tracking-[0.14em] text-slate-300 mt-2">
                 Pools are created via smart contract deployment
               </p>
@@ -279,7 +261,7 @@ export default function BlockchainMonitoring() {
                 <div key={pool.id} className="border border-slate-200 bg-white px-6 py-5 hover:bg-slate-50 transition-colors">
                   <div className="flex items-start justify-between mb-4">
                     <div>
-                      <p className="font-['Cormorant'] text-xl font-light text-slate-900">{pool.name}</p>
+                      <p className="font-serif text-xl font-light text-slate-900">{pool.name}</p>
                       <p className="text-[11px] text-slate-400 mt-0.5">
                         Duration: {pool.duration || "—"} days · {pool.participantCount || 0} participants
                       </p>
@@ -293,11 +275,11 @@ export default function BlockchainMonitoring() {
                   <div className="grid grid-cols-3 gap-4">
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400 mb-1">APY</p>
-                      <p className="font-['Cormorant'] text-2xl font-light text-[#2c5aa0]">{pool.apy || 0}%</p>
+                      <p className="font-serif text-2xl font-light text-[#1a3a73]">{pool.apy || 0}%</p>
                     </div>
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400 mb-1">Total Staked</p>
-                      <p className="font-['Cormorant'] text-2xl font-light text-slate-700">
+                      <p className="font-serif text-2xl font-light text-slate-700">
                         {(pool.totalStaked || 0).toLocaleString()}
                         <span className="text-sm text-slate-400 ml-1">{pool.currency || "USD"}</span>
                       </p>

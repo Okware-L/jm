@@ -6,7 +6,7 @@ import type {
   WorkspaceSection,
   WorkspaceStat,
   WorkspaceTable,
-} from "@/lib/mock-data";
+} from "@/lib/workspace-types";
 
 interface Props {
   activeView: string;
@@ -72,17 +72,32 @@ function filterTables(items: WorkspaceTable[], keywords: string[]) {
   );
 }
 
+const STATUS_TONES: [RegExp, string][] = [
+  [/^(approved|active|complete|completed|signed|accepted|connected|waived)$/i, "bg-emerald-50 text-emerald-800 ring-emerald-200"],
+  [/^(rejected|flagged|declined|expired|failed|suspended|cancelled)$/i, "bg-red-50 text-red-800 ring-red-200"],
+  [/^(pending|open|queued|requested|draft|collecting|inactive)$/i, "bg-amber-50 text-amber-800 ring-amber-200"],
+  [/^(in review|under review|reviewing|uploaded|submitted|sent|viewed|shared)$/i, "bg-blue-50 text-blue-800 ring-blue-200"],
+];
+
+/** Known status words render as quiet pills so tables scan at a glance. */
+function Cell({ value }: { value: string }) {
+  const tone = STATUS_TONES.find(([re]) => re.test(value.trim()));
+  if (!tone) return <>{value}</>;
+  return <span className={`inline-block px-2.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${tone[1]}`}>{value}</span>;
+}
+
 function StatsGrid({ stats }: { stats: WorkspaceStat[] }) {
   return (
-    <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-      {stats.map((stat) => (
-        <div key={stat.label} className="border border-slate-200 bg-white px-5 py-5">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">{stat.label}</p>
-          <p className="font-['Cormorant'] text-3xl font-light text-slate-900 mt-3">{stat.value}</p>
-          {stat.hint && <p className="text-xs text-slate-400 mt-2">{stat.hint}</p>}
+    <dl className="grid grid-cols-2 border border-rule bg-white xl:grid-cols-4">
+      {stats.map((stat, i) => (
+        <div key={stat.label} className={`relative px-6 py-6 ${i > 0 ? "xl:border-l xl:border-rule" : ""} ${i % 2 === 1 ? "border-l border-rule xl:border-l" : ""} ${i > 1 ? "border-t border-rule xl:border-t-0" : ""}`}>
+          <span className="absolute left-6 top-0 h-[2px] w-8 bg-brass" />
+          <dt className="eyebrow text-slate-400">{stat.label}</dt>
+          <dd className="display mt-4 text-[clamp(1.9rem,2.6vw,2.6rem)] tabular-nums text-ink">{stat.value}</dd>
+          {stat.hint && <p className="mt-2 text-xs leading-relaxed text-slate-500">{stat.hint}</p>}
         </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
@@ -90,27 +105,27 @@ function SectionsGrid({ sections }: { sections: WorkspaceSection[] }) {
   if (sections.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
       {sections.map((section) => (
-        <section key={section.title} className="border border-slate-200 bg-white px-5 py-5">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-['Cormorant'] text-2xl font-light text-slate-900">{section.title}</h2>
+        <section key={section.title} className="border border-rule bg-white p-7">
+          <div className="flex items-start justify-between gap-4">
+            <h3 className="display text-[1.55rem] text-ink">{section.title}</h3>
             {section.badge && (
-              <span className="border border-slate-200 px-2 py-1 text-[10px] uppercase tracking-[0.16em] text-slate-500">
+              <span className="shrink-0 border border-rule bg-paper px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-slate-500">
                 {section.badge}
               </span>
             )}
           </div>
-          <p className="text-sm text-slate-500 mt-3 leading-relaxed">{section.description}</p>
+          <p className="mt-3 text-[13.5px] leading-relaxed text-slate-500">{section.description}</p>
           {section.items && section.items.length > 0 && (
-            <div className="mt-5 space-y-2">
+            <ul className="mt-5">
               {section.items.map((item) => (
-                <div key={item} className="flex items-start gap-3 border-t border-slate-100 pt-2.5 first:border-t-0 first:pt-0">
-                  <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#2c5aa0] shrink-0" />
-                  <p className="text-sm text-slate-700">{item}</p>
-                </div>
+                <li key={item} className="flex items-start gap-3 border-t border-rule py-3 first:border-t-0 first:pt-0">
+                  <span className="mt-[9px] h-px w-3 shrink-0 bg-brass" />
+                  <p className="text-[14px] leading-relaxed text-slate-700">{item}</p>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
       ))}
@@ -122,26 +137,26 @@ function ChartsGrid({ charts }: { charts: WorkspaceChart[] }) {
   if (charts.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
       {charts.map((chart) => {
         const maxValue = Math.max(...chart.series.map((item) => item.value), 1);
         return (
-          <section key={chart.title} className="border border-slate-200 bg-white px-5 py-5">
-            <h2 className="font-['Cormorant'] text-2xl font-light text-slate-900">{chart.title}</h2>
-            <p className="text-sm text-slate-500 mt-3">{chart.description}</p>
-            <div className="mt-5 space-y-3">
+          <section key={chart.title} className="border border-rule bg-white p-7">
+            <h3 className="display text-[1.55rem] text-ink">{chart.title}</h3>
+            <p className="mt-2 text-[13.5px] text-slate-500">{chart.description}</p>
+            <ul className="mt-6 space-y-4">
               {chart.series.map((item) => (
-                <div key={item.label}>
-                  <div className="flex items-center justify-between text-sm text-slate-600 mb-1.5">
-                    <span>{item.label}</span>
-                    <span>{item.displayValue}</span>
+                <li key={item.label}>
+                  <div className="mb-2 flex items-baseline justify-between text-[13px]">
+                    <span className="text-slate-600">{item.label}</span>
+                    <span className="tabular-nums text-ink">{item.displayValue}</span>
                   </div>
-                  <div className="h-2 bg-slate-100 overflow-hidden">
-                    <div className="h-full bg-[#2c5aa0]" style={{ width: `${(item.value / maxValue) * 100}%` }} />
+                  <div className="h-[3px] bg-slate-100" role="presentation">
+                    <div className="h-full bg-brand" style={{ width: `${(item.value / maxValue) * 100}%` }} />
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         );
       })}
@@ -161,51 +176,53 @@ function TablesStack({
   if (tables.length === 0) return null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {tables.map((table) => (
-        <section key={table.title} className="border border-slate-200 bg-white overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
-            <h2 className="font-['Cormorant'] text-2xl font-light text-slate-900">{table.title}</h2>
-            {table.title.toLowerCase().includes("document") && (
+        <section key={table.title} className="overflow-hidden border border-rule bg-white">
+          <div className="flex items-center justify-between gap-4 border-b border-rule px-7 py-5">
+            <div className="flex items-baseline gap-3">
+              <h3 className="display text-[1.55rem] text-ink">{table.title}</h3>
+              <span className="text-xs tabular-nums text-slate-400">{table.rows.length}</span>
+            </div>
+            {table.title.toLowerCase().includes("document") && !table.title.toLowerCase().includes("review") && !table.title.toLowerCase().includes("signature") && (
               <button
                 onClick={() => void onTableAction?.(table.title, "Upload Document")}
                 disabled={busyAction === "Upload Document"}
-                className={`inline-flex items-center gap-2 px-3 py-2 text-[11px] uppercase tracking-[0.18em] border border-[#2c5aa0] text-[#2c5aa0] hover:bg-[#2c5aa0] hover:text-white transition-colors ${
-                  busyAction === "Upload Document" ? "opacity-60 cursor-wait" : ""
-                }`}
+                className="inline-flex items-center gap-2 border border-brand px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-brand transition-colors hover:bg-brand hover:text-white disabled:cursor-wait disabled:opacity-60"
               >
-                <span className="text-sm leading-none">↑</span>
-                <span>{busyAction === "Upload Document" ? "Working..." : "Upload Document"}</span>
+                {busyAction === "Upload Document" ? "Working…" : "Upload document"}
               </button>
             )}
           </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="bg-slate-50">
-                <tr>
-                  {table.columns.map((column) => (
-                    <th
-                      key={column}
-                      className="px-5 py-3 text-left text-[10px] uppercase tracking-[0.18em] text-slate-400 font-medium"
-                    >
-                      {column}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {table.rows.map((row, index) => (
-                  <tr key={`${table.title}-${index}`} className="border-t border-slate-100 hover:bg-slate-50/70">
-                    {row.map((cell, cellIndex) => (
-                      <td key={`${table.title}-${index}-${cellIndex}`} className="px-5 py-3 text-slate-700">
-                        {cell}
-                      </td>
+
+          {table.rows.length === 0 ? (
+            <p className="px-7 py-10 text-center text-sm text-slate-400">Nothing here yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-[13.5px]">
+                <thead>
+                  <tr className="bg-paper">
+                    {table.columns.map((column) => (
+                      <th key={column} scope="col" className="px-7 py-3 text-left text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">
+                        {column}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {table.rows.map((row, index) => (
+                    <tr key={`${table.title}-${index}`} className="border-t border-rule transition-colors hover:bg-paper/60">
+                      {row.map((cell, cellIndex) => (
+                        <td key={`${table.title}-${index}-${cellIndex}`} className={`px-7 py-3.5 align-top ${cellIndex === 0 ? "font-medium text-ink" : "text-slate-600"}`}>
+                          <Cell value={cell} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       ))}
     </div>
@@ -214,10 +231,10 @@ function TablesStack({
 
 function EmptyModuleState() {
   return (
-    <section className="border border-slate-200 bg-white px-5 py-6">
-      <h2 className="font-['Cormorant'] text-2xl font-light text-slate-900">No Module Content Yet</h2>
-      <p className="mt-3 text-sm text-slate-500">
-        This sidebar route is active, but it does not have a dedicated workspace panel mapped yet.
+    <section className="border border-dashed border-slate-300 bg-white px-7 py-14 text-center">
+      <h3 className="display text-2xl text-ink">Nothing to show for this view yet</h3>
+      <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-500">
+        Records will appear here as your workspace is used. Try another section in the sidebar.
       </p>
     </section>
   );
@@ -244,9 +261,9 @@ export default function WorkspaceModuleContent({
   return (
     <div className="space-y-8">
       {!overview && (
-        <div className="border border-slate-200 bg-white px-5 py-4">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Active View</p>
-          <h2 className="font-['Cormorant'] text-2xl font-light text-slate-900 mt-2">{activeViewLabel}</h2>
+        <div className="flex items-center gap-4">
+          <h2 className="display text-[1.9rem] text-ink">{activeViewLabel}</h2>
+          <span className="h-px flex-1 bg-rule" />
         </div>
       )}
 

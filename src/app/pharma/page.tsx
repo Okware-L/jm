@@ -1,6 +1,6 @@
 "use client";
+import PageHero from "@/components/ds/PageHero";
 import React from "react";
-import Footer from "../../components/Footer";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import Posts from "@/components/Blog";
@@ -8,9 +8,10 @@ import Link from "next/link";
 
 const PharmaPage: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gray-100 text-black">
+    <div className="min-h-screen bg-paper text-ink">
+      <PageHero eyebrow="Pharma" title={<>Advancing healthcare <em>infrastructure</em></>} seed={79} />
       
-      <div className="pt-20">
+      <div className="container-x py-14">
         <div className="mb-10 grid place-items-center justify-center">
           <Image
             src="/ambulance.jpeg"
@@ -19,15 +20,6 @@ const PharmaPage: React.FC = () => {
             height={500}
           />
         </div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-6 text-center text-xl font-light text-indigo-900 sm:text-3xl"
-        >
-          Advancing Healthcare Infrastructure
-        </motion.h1>
 
         <motion.p
           initial={{ opacity: 0, y: -20 }}
@@ -143,7 +135,6 @@ const PharmaPage: React.FC = () => {
         healthcare in Africa.
       </motion.p>
       <Posts />
-      <Footer />
     </div>
   );
 };

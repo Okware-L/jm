@@ -2,12 +2,12 @@
 
 
 import React, { useRef, useEffect, useState } from "react";
-import Footer from "@/components/Footer";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Mail, Phone, Clock, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
+import PageHero from "@/components/ds/PageHero";
 gsap.registerPlugin(ScrollTrigger);
 
 const OFFICES = [
@@ -88,14 +88,7 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen" ref={sectionRef}>
       {/* Compact Hero */}
-      <section className="px-6 bg-teal-50 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(48px,7vw,88px)] border-b border-slate-200">
-        <h1 className="contact-hero-title p-6 bg-slate-900 text-white font-serif text-[clamp(2.8rem,7vw,6rem)] font-light tracking-[-0.04em] leading-[1.05] mb-6">
-          Get in <em className="italic" style={{ color: "var(--accent)" }}>Touch</em>
-        </h1>
-        <p className="contact-hero-desc font-sans text-[clamp(15px,1.6vw,19px)] font-light leading-[1.8] text-slate-600 max-w-2xl">
-          Whether you&apos;re exploring investment opportunities or seeking strategic advice, we&apos;re here to listen.
-        </p>
-      </section>
+      <PageHero eyebrow="Contact" title={<>Get <em>in touch</em></>} seed={29} lede={"Whether you're exploring investment opportunities or seeking strategic advice, we're here to listen."} titleClass="contact-hero-title" />
 
       {/* Contact Info Cards */}
       <section className="border-t border-slate-200 px-6 md:px-[var(--pad-x)] py-[var(--section-y)] bg-slate-50">
@@ -309,7 +302,6 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <Footer />
     </div>
   );
 }

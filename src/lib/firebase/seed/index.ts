@@ -1,13 +1,11 @@
 // lib/firebase/seed/index.ts
-import { db } from '../../../../firebseConfig';
-import { 
-  collection, 
-  doc, 
-  setDoc, 
-  Timestamp,
-  getDocs,
-  writeBatch
-} from 'firebase/firestore';
+// Seeds via the Admin SDK (targets the Firestore emulator; bypasses security rules).
+import { getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore';
+
+const db: Firestore = getFirestore();
+const doc = (database: Firestore, collectionName: string, id: string) => database.collection(collectionName).doc(id);
+const setDoc = (ref: FirebaseFirestore.DocumentReference, data: object) => ref.set(data);
+const writeBatch = (database: Firestore) => database.batch();
 import { faker } from '@faker-js/faker';
 
 // Import all generators

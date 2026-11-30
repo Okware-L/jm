@@ -1,11 +1,8 @@
 "use client"
 
+import { readContent } from "@/lib/api-client";
 import { useParams } from 'next/navigation'
 import { useState, useEffect } from 'react';
-import { db } from "../../../../firebseConfig"; // Correct the import path
-import { doc, getDoc } from "firebase/firestore";
-import Navbar from '../../../components/Navbar'
-import Footer from '../../../components/Footer'
 import JobApply from '../../../components/jobApply'
 
 const Page = () => {
@@ -20,13 +17,9 @@ const Page = () => {
       const fetchJob = async () => {
         try {
           if (id) {
-            const docRef = doc(db, "jobs", id);
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-              setJob({ id: docSnap.id, ...docSnap.data() });
-            } else {
-              setError("Job not found");
-            }
+            const [found] = await readContent("jobs", { id: String(id) });
+            setJob(found ?? null);
+            if (!found) setError("Job not found");
           }
         } catch (error) {
           setError(error.message);
@@ -39,13 +32,10 @@ const Page = () => {
     
   }, [id]);
 
-  // Log the id parameter for debugging
-  console.log("ID:", id);
 
   return (
     <>
       <div className="min-h-screen bg-gray-100">
-        <Navbar />
         <div className="container bg-white shadow mx-auto px-4 py-6 pt-40">
           {loading ? (
             <p>Loading...</p>
@@ -68,7 +58,6 @@ const Page = () => {
             <p>Job not found</p>
           )}
         </div>
-        <Footer />
       </div>
     </>
   );

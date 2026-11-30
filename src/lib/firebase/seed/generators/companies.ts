@@ -1,5 +1,5 @@
 // lib/firebase/seed/generators/companies.ts
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp } from 'firebase-admin/firestore';
 import { Company, CompanyDocument } from '../../types';
 import { faker } from '@faker-js/faker';
 

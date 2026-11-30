@@ -1,29 +1,18 @@
 "use client";
 
+import PageHero from "@/components/ds/PageHero";
 import { NextPage } from "next";
 import Head from "next/head";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 
 const Home: NextPage = () => {
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
+    <div className="min-h-screen bg-paper">
       <Head>
         <title>Revolutionising Agriculture with Organic Solutions</title>
       </Head>
-      <header className="bg-emerald-100 py-6 text-slate-900">
-        <div className="container mx-auto pt-32">
-          <h1 className="py-32 text-center text-4xl font-light">
-            Revolutionising Agriculture with{" "}
-            <span className="font-bold text-emerald-900">
-              Organic Solutions
-            </span>
-          </h1>
-        </div>
-      </header>
+      <PageHero eyebrow="Invest · Agriculture" title={<>Revolutionising agriculture with <em>organic solutions</em></>} seed={91} />
       <main className="container mx-auto px-4 py-8">
         <div className="md:flex md:space-x-8">
           <motion.section
@@ -33,7 +22,7 @@ const Home: NextPage = () => {
             transition={{ duration: 0.5 }}
           >
             <div className="rounded-lg bg-slate-100 p-6 shadow-md">
-              <h2 className="mb-4 text-3xl font-light text-indigo-900">
+              <h2 className="mb-4 text-3xl font-light text-brand">
                 JM-Qafri and World Organic Group Partnership
               </h2>
               <p className="font-extralight text-slate-900">
@@ -53,7 +42,7 @@ const Home: NextPage = () => {
             transition={{ duration: 0.5 }}
           >
             <div className="rounded-lg bg-slate-100 p-6 shadow-md">
-              <h2 className="mb-4 text-3xl font-light text-indigo-900">
+              <h2 className="mb-4 text-3xl font-light text-brand">
                 Company Profiles
               </h2>
               <p className="font-extralight text-slate-900">
@@ -80,26 +69,26 @@ const Home: NextPage = () => {
           transition={{ duration: 0.5 }}
         >
           <div className="rounded-lg bg-slate-100 p-6 shadow-md">
-            <h2 className="mb-4 py-8 text-3xl font-light text-indigo-900">
+            <h2 className="mb-4 py-8 text-3xl font-light text-brand">
               Innovative Organic Products
             </h2>
             <ul className="list-inside list-disc space-y-3 text-slate-900">
               <li className="font-extralight">
-                <strong className="text-xl font-light text-indigo-900">
+                <strong className="text-xl font-light text-brand">
                   Peatgel+:
                 </strong>{" "}
                 A liquid organic plant growth stimulator that promotes healthy
                 root development and increased yields.
               </li>
               <li className="font-extralight">
-                <strong className="text-xl font-light text-indigo-900">
+                <strong className="text-xl font-light text-brand">
                   Peatgel:
                 </strong>{" "}
                 A liquid organic plant growth stimulator that enhances nutrient
                 uptake and overall plant vigor.
               </li>
               <li className="font-extralight">
-                <strong className="text-xl font-light text-indigo-900">
+                <strong className="text-xl font-light text-brand">
                   Peatgel-Feed:
                 </strong>{" "}
                 A humic additive for animal feed that supports digestive health
@@ -107,26 +96,26 @@ const Home: NextPage = () => {
               </li>
             </ul>
             {/**hmmmmmmm */}
-            <h2 className="mb-4 py-8 text-3xl font-light text-indigo-900">
+            <h2 className="mb-4 py-8 text-3xl font-light text-brand">
               Ecogreentech: Cutting-Edge Soil Enrichment
             </h2>
             <ol className="list-inside list-decimal space-y-3 text-slate-900">
               <li className="font-extralight">
-                <strong className="text-xl font-light text-indigo-900">
+                <strong className="text-xl font-light text-brand">
                   Soil Analysis:
                 </strong>{" "}
                 Comprehensive assessment of soil composition and nutrient levels
                 to develop customized solutions.
               </li>
               <li className="font-extralight">
-                <strong className="text-xl font-light text-indigo-900">
+                <strong className="text-xl font-light text-brand">
                   Organic Formulation:
                 </strong>{" "}
                 Proprietary blend of natural ingredients that replenish soil
                 health and promote sustainable growth.
               </li>
               <li className="font-extralight">
-                <strong className="text-xl font-light text-indigo-900">
+                <strong className="text-xl font-light text-brand">
                   Real-World Application:
                 </strong>{" "}
                 Field trials and case studies demonstrating the effectiveness of
@@ -145,7 +134,7 @@ const Home: NextPage = () => {
         >
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <div className="rounded-lg bg-emerald-100 p-6 shadow-md">
-              <h3 className="mb-2 text-xl font-semibold text-emerald-900">
+              <h3 className="mb-2 text-xl font-semibold text-brand">
                 Promote Sustainable Practices
               </h3>
               <p className="font-light text-slate-900">
@@ -155,7 +144,7 @@ const Home: NextPage = () => {
               </p>
             </div>
             <div className="rounded-lg bg-emerald-100 p-6 shadow-md">
-              <h3 className="mb-2 text-xl font-semibold text-emerald-900">
+              <h3 className="mb-2 text-xl font-semibold text-brand">
                 Improve Soil Enrichment
               </h3>
               <p className="font-light text-slate-900">
@@ -165,7 +154,7 @@ const Home: NextPage = () => {
               </p>
             </div>
             <div className="rounded-lg bg-emerald-100 p-6 shadow-md">
-              <h3 className="mb-2 text-xl font-semibold text-emerald-900">
+              <h3 className="mb-2 text-xl font-semibold text-brand">
                 Enhance Natural Growth
               </h3>
               <p className="font-light text-slate-900">
@@ -185,7 +174,7 @@ const Home: NextPage = () => {
         >
           <div className="flex items-center rounded-lg bg-slate-100 p-6 shadow-md">
             <div className="w-1/2">
-              <h2 className="mb-4 text-2xl font-semibold text-emerald-900">
+              <h2 className="mb-4 text-2xl font-semibold text-brand">
                 Our Vision
               </h2>
               <p className="text-slate-900">
@@ -206,7 +195,6 @@ const Home: NextPage = () => {
           </div>
         </motion.section>
       </main>
-      <Footer />
       <footer className="bg-indigo-900 py-4 text-white">
         <div className="container mx-auto text-center">
           <p>

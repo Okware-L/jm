@@ -1,26 +1,16 @@
 "use client";
 
+import PageHero from "@/components/ds/PageHero";
 import React from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 
 const AgreementUpdate = () => {
   return (
     <div>
-      <Navbar />
-      <div className="container mx-auto px-4 py-12 pt-32">
-        <motion.h2
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-8 text-center text-3xl font-light text-indigo-900"
-        >
-          Agreement with International Agency for the Euroasian Trade and
-          Economic Cooperation
-        </motion.h2>
+      <PageHero eyebrow="Invest · Trade" title={<>Euroasian Trade &amp; <em>Economic Cooperation</em></>} seed={101} lede="Agreement with the International Agency for the Euroasian Trade and Economic Cooperation." />
+      <div className="container mx-auto px-4 py-12">
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -28,8 +18,8 @@ const AgreementUpdate = () => {
           transition={{ duration: 0.5 }}
         >
           <Card className="overflow-hidden rounded-lg bg-white shadow-lg">
-            <CardHeader className="border-b border-indigo-100 bg-indigo-50">
-              <CardTitle className="text-xl text-indigo-900">update</CardTitle>
+            <CardHeader className="border-b border-rule bg-paper-2">
+              <CardTitle className="text-xl text-brand">update</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
               <div className="space-y-4">
@@ -40,8 +30,8 @@ const AgreementUpdate = () => {
                   Russia on July 15-17, 2024.
                 </p>
 
-                <div className="rounded-lg bg-indigo-50 p-4">
-                  <h3 className="mb-2 text-lg font-semibold text-indigo-900">
+                <div className="rounded-lg bg-paper-2 p-4">
+                  <h3 className="mb-2 text-lg font-semibold text-brand">
                     About the Agency
                   </h3>
                   <ul className="list-inside list-disc space-y-2 text-gray-700">
@@ -59,7 +49,7 @@ const AgreementUpdate = () => {
                 </div>
 
                 <div>
-                  <h3 className="mb-2 text-lg font-semibold text-indigo-900">
+                  <h3 className="mb-2 text-lg font-semibold text-brand">
                     Cooperation Benefits
                   </h3>
                   <ul className="list-inside list-disc space-y-2 text-gray-700">
@@ -73,7 +63,7 @@ const AgreementUpdate = () => {
                   </ul>
                 </div>
 
-                <blockquote className="border-l-4 border-indigo-300 pl-4 italic text-gray-600">
+                <blockquote className="border-l-4 border-rule pl-4 italic text-gray-600">
                   &#34;This cooperation will give our members and non-members
                   access to the equipment they need for agriculture. We trust
                   that our cooperation will result in an improvement in the
@@ -94,7 +84,6 @@ const AgreementUpdate = () => {
           </Card>
         </motion.div>
       </div>
-      <Footer />
     </div>
   );
 };

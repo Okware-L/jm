@@ -1,4 +1,5 @@
 "use client";
+import PageHero from "@/components/ds/PageHero";
 import React from "react";
 import { motion } from "framer-motion";
 import {
@@ -12,17 +13,10 @@ const page = () => {
   return (
     <>
       
-      <div className="min-h-screen bg-indigo-100 p-5 pt-20">
-        <motion.h1
-          initial={{ opacity: 0, y: -50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="pt-20 text-center text-3xl font-light text-indigo-900"
-        >
-          F.A.Q
-        </motion.h1>
-        <div className="flex justify-center text-indigo-900">
-          <Accordion type="single" collapsible>
+      <PageHero eyebrow="Questions" title={<>Frequently asked <em>questions</em></>} seed={67} lede="Straight answers about the network, membership and how we work." />
+      <div className="min-h-screen bg-paper px-5 py-16">
+        <div className="flex justify-center text-ink">
+          <Accordion type="single" collapsible className="w-full max-w-3xl">
             <AccordionItem value="item-1">
               <AccordionTrigger>What is the Jmqafri Network?</AccordionTrigger>
               <AccordionContent>

@@ -1,6 +1,8 @@
 "use client";
 
+import LoadingScreen from "@/components/ds/LoadingScreen";
 import RoleWorkspaceShell from "@/components/RoleWorkspaceShell";
+import WorkspaceStatus from "@/components/workspace/WorkspaceStatus";
 import type { UserProfile } from "@/lib/auth";
 import { useRequireRole } from "@/lib/auth";
 import { useWorkspaceActions } from "@/lib/workspace-actions";
@@ -17,7 +19,7 @@ export default function FundingPage() {
 }
 
 function FundingWorkspace({ profile }: { profile: UserProfile }) {
-  const { workspace, loading, reload } = useWorkspaceData("funding_recipient", profile);
+  const { workspace, loading, error, reload } = useWorkspaceData("funding_recipient", profile);
   const {
     busyAction,
     notice,
@@ -35,6 +37,10 @@ function FundingWorkspace({ profile }: { profile: UserProfile }) {
 
   if (loading) {
     return <LoadingScreen label="Loading live funding record" />;
+  }
+
+  if (error || !workspace) {
+    return <WorkspaceStatus kind={error ? "error" : "empty"} message={error} onRetry={reload} />;
   }
 
   return (
@@ -60,13 +66,3 @@ function FundingWorkspace({ profile }: { profile: UserProfile }) {
   );
 }
 
-function LoadingScreen({ label }: { label: string }) {
-  return (
-    <div className="min-h-screen bg-white flex items-center justify-center">
-      <div className="text-center space-y-3">
-        <div className="w-8 h-px bg-[#2c5aa0] mx-auto animate-pulse" />
-        <p className="text-[11px] uppercase tracking-[0.22em] text-slate-400">{label}</p>
-      </div>
-    </div>
-  );
-}

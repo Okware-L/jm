@@ -146,7 +146,7 @@ export default function CompanyApprovals() {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-2xl font-light text-slate-900" style={{ fontFamily: "'Cormorant', serif" }}>
+          <h2 className="text-2xl font-light text-slate-900" style={{ fontFamily: "var(--font-serif)" }}>
             Company Approvals
           </h2>
           <p className="text-sm text-slate-500 mt-1">
@@ -255,7 +255,7 @@ export default function CompanyApprovals() {
                 </div>
                 <div className="col-span-2">
                   <p className="text-xs font-medium text-slate-500">Website</p>
-                  <a href={selectedApp.website} target="_blank" rel="noopener noreferrer" className="text-sm text-[#2c5aa0] hover:underline mt-1 block">
+                  <a href={selectedApp.website} target="_blank" rel="noopener noreferrer" className="text-sm text-[#1a3a73] hover:underline mt-1 block">
                     {selectedApp.website}
                   </a>
                 </div>
@@ -297,7 +297,7 @@ export default function CompanyApprovals() {
                         {!doc.verified ? (
                           <button
                             onClick={() => handleVerifyDocument(doc.type)}
-                            className="px-3 py-1 text-xs bg-[#2c5aa0] text-white hover:bg-[#1e4280]"
+                            className="px-3 py-1 text-xs bg-[#1a3a73] text-white hover:bg-[#234b8f]"
                           >
                             Verify Document
                           </button>

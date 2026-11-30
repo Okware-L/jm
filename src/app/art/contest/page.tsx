@@ -393,7 +393,6 @@ export default function ContestPage(): JSX.Element {
         <TimelineSection />
         <WinnersSection />
         <FormSection />
-        <Footer />
       </main>
     </>
   );

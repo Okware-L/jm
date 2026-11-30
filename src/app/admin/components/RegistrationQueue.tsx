@@ -128,7 +128,7 @@ export default function RegistrationQueue() {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-2xl font-light text-slate-900" style={{ fontFamily: "'Cormorant', serif" }}>
+          <h2 className="text-2xl font-light text-slate-900" style={{ fontFamily: "var(--font-serif)" }}>
             Registration Queue
           </h2>
           <p className="text-sm text-slate-500 mt-1">
@@ -150,13 +150,13 @@ export default function RegistrationQueue() {
             placeholder="Search by name or email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+            className="w-full pl-9 pr-4 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
           />
         </div>
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="px-4 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+          className="px-4 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
         >
           <option value="all">All Status</option>
           <option value="pending">Pending</option>
@@ -256,7 +256,7 @@ export default function RegistrationQueue() {
                             <Check className="w-3 h-3" /> Verified
                           </span>
                         ) : (
-                          <button className="text-xs text-[#2c5aa0] hover:underline">Verify</button>
+                          <button className="text-xs text-[#1a3a73] hover:underline">Verify</button>
                         )}
                         <button className="text-xs text-slate-500 hover:text-slate-700">View</button>
                       </div>

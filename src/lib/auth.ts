@@ -1,14 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth, useClerk, useUser } from "@clerk/nextjs";
-import { collection, doc, getDoc, getDocs, query, where, type Timestamp } from "firebase/firestore";
 import { useRouter } from "next/navigation";
-import {
-  deriveEffectiveUserRole,
-  normalizeOrgRole,
-  normalizePlatformRole,
-} from "./domain-access";
-import { db } from "../../firebseConfig";
-import { ensureUserDoc } from "./Ensureuserdoc";
+import { apiFetch } from "./api-client";
 
 export type UserRole =
   | "company_admin"
@@ -42,8 +35,10 @@ export interface UserProfile {
   companyId?: string;
   entityId?: string;
   clerkOrganizationId?: string | null;
-  createdAt: Timestamp | null;
-  updatedAt: Timestamp | null;
+  /** Verified wallet addresses linked to this account (lowercase). */
+  walletAddresses?: string[];
+  createdAt: string | null;
+  updatedAt: string | null;
   companyName?: string;
   registrationNumber?: string;
   industry?: string;
@@ -73,9 +68,7 @@ export function useAuthState() {
 
     async function load() {
       if (!isLoaded) {
-        if (!cancelled) {
-          setState("loading");
-        }
+        if (!cancelled) setState("loading");
         return;
       }
 
@@ -87,63 +80,25 @@ export function useAuthState() {
         return;
       }
 
-      await ensureUserDoc({
-        id: user.id,
-        email: user.primaryEmailAddress?.emailAddress || user.emailAddresses[0]?.emailAddress || "",
-        displayName: user.fullName,
-        imageUrl: user.imageUrl,
-      });
+      try {
+        // The server resolves identity, roles and company scope. The browser
+        // never reads or writes the user record directly.
+        const { profile: resolved } = await apiFetch<{ profile: UserProfile | null }>("/api/me");
+        if (cancelled) return;
 
-      const snap = await getDoc(doc(db, "users", user.id));
-      if (!snap.exists()) {
-        if (!cancelled) {
+        if (!resolved) {
           setState("no_profile");
           setProfile(null);
+          return;
         }
-        return;
-      }
-      const data = snap.data() as Partial<UserProfile> & {
-        role?: string | null;
-        platformRole?: string | null;
-        orgRole?: string | null;
-        clerkOrganizationId?: string | null;
-      };
-      const platformRole = normalizePlatformRole(data.platformRole ?? data.role);
-      const membershipRole = normalizeOrgRole(orgRole ?? data.orgRole ?? data.role);
 
-      let resolvedCompanyId = data.companyId;
-
-      if (orgId) {
-        const companySnapshot = await getDocs(
-          query(collection(db, "companies"), where("clerkOrganizationId", "==", orgId))
-        );
-
-        const activeCompany = companySnapshot.docs[0]?.data() as { id?: string } | undefined;
-        resolvedCompanyId = activeCompany?.id || resolvedCompanyId;
-      }
-
-      const normalizedProfile: UserProfile = {
-        uid: user.id,
-        email: data.email || user.primaryEmailAddress?.emailAddress || "",
-        displayName: data.displayName || user.fullName || user.username || "User",
-        photoURL: data.photoURL || user.imageUrl || undefined,
-        role: deriveEffectiveUserRole(platformRole, membershipRole),
-        platformRole,
-        orgRole: membershipRole,
-        status: (data.status as UserStatus) ?? "active",
-        companyId: resolvedCompanyId,
-        entityId: data.entityId,
-        clerkOrganizationId: orgId ?? data.clerkOrganizationId ?? null,
-        createdAt: (data.createdAt as Timestamp | null) ?? null,
-        updatedAt: (data.updatedAt as Timestamp | null) ?? null,
-        companyName: data.companyName,
-        registrationNumber: data.registrationNumber,
-        industry: data.industry,
-      };
-
-      if (!cancelled) {
-        setProfile(normalizedProfile);
-        setState((normalizedProfile.status as AuthState) ?? "active");
+        setProfile(resolved);
+        setState((resolved.status as AuthState) ?? "active");
+      } catch {
+        if (!cancelled) {
+          setState("unauthenticated");
+          setProfile(null);
+        }
       }
     }
 
@@ -152,6 +107,7 @@ export function useAuthState() {
     return () => {
       cancelled = true;
     };
+    // orgId/orgRole changes (switching organization) must refetch the profile.
   }, [isLoaded, isSignedIn, orgId, orgRole, user]);
 
   return { state, user, profile };

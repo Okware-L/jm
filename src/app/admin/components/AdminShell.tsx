@@ -139,7 +139,7 @@ function AdminDashboard({ profile }: { profile: UserProfile }) {
         </p>
         <h1
           className="text-4xl font-light text-slate-900"
-          style={{ fontFamily: "'Cormorant', serif" }}
+          style={{ fontFamily: "var(--font-serif)" }}
         >
           Welcome back, {profile.displayName.split(" ")[0]}
         </h1>
@@ -153,12 +153,12 @@ function AdminDashboard({ profile }: { profile: UserProfile }) {
         {stats.map((s) => (
           <div
             key={s.label}
-            className="bg-white border-l-4 border-[#2c5aa0] border-t border-r border-b border-slate-200 px-5 py-5 hover:shadow-md transition-all"
+            className="bg-white border-l-4 border-[#1a3a73] border-t border-r border-b border-slate-200 px-5 py-5 hover:shadow-md transition-all"
           >
             <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400">{s.label}</p>
             <p
               className="text-3xl font-light text-slate-900 mt-3"
-              style={{ fontFamily: "'Cormorant', serif" }}
+              style={{ fontFamily: "var(--font-serif)" }}
             >
               {s.value}
             </p>
@@ -187,7 +187,7 @@ function AdminDashboard({ profile }: { profile: UserProfile }) {
         <div className="px-5 py-4 border-b border-slate-100">
           <h2
             className="text-2xl font-light text-slate-900"
-            style={{ fontFamily: "'Cormorant', serif" }}
+            style={{ fontFamily: "var(--font-serif)" }}
           >
             Governance Modules
           </h2>
@@ -207,7 +207,7 @@ function AdminDashboard({ profile }: { profile: UserProfile }) {
                     key={item.id}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-slate-200 text-slate-600"
                   >
-                    <span className="text-[#2c5aa0]">{item.icon}</span>
+                    <span className="text-[#1a3a73]">{item.icon}</span>
                     {item.label}
                     {item.badge && (
                       <span className="ml-1 px-1.5 py-0.5 bg-red-500 text-white text-[9px] rounded-full">
@@ -230,7 +230,7 @@ function AdminViewContent({ view, profile }: { view: string; profile: UserProfil
   const fallback = (
     <div className="flex items-center justify-center py-24">
       <div className="text-center space-y-3">
-        <div className="w-6 h-px bg-[#2c5aa0] mx-auto animate-pulse" />
+        <div className="w-6 h-px bg-[#1a3a73] mx-auto animate-pulse" />
         <p className="text-[11px] uppercase tracking-[0.22em] text-slate-400">Loading module</p>
       </div>
     </div>
@@ -276,7 +276,7 @@ function HamburgerButton({ open, onClick }: { open: boolean; onClick: () => void
   return (
     <button
       onClick={onClick}
-      className="lg:hidden fixed top-4 left-4 z-50 w-10 h-10 flex flex-col items-center justify-center gap-1.5 bg-[#0f172a] border border-slate-700"
+      className="lg:hidden fixed top-4 left-4 z-50 w-10 h-10 flex flex-col items-center justify-center gap-1.5 bg-[#0a1630] border border-slate-700"
       aria-label="Toggle menu"
     >
       <span
@@ -325,7 +325,7 @@ export default function AdminShell({ profile }: { profile: UserProfile }) {
       {/* Brand */}
       <div className="px-6 py-6 border-b border-slate-800">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-7 h-7 bg-[#2c5aa0] flex items-center justify-center rounded-sm">
+          <div className="w-7 h-7 bg-[#1a3a73] flex items-center justify-center rounded-sm">
             <span className="text-white text-xs font-bold tracking-wider">JM</span>
           </div>
           <div>
@@ -336,8 +336,8 @@ export default function AdminShell({ profile }: { profile: UserProfile }) {
 
         {/* Admin identity */}
         <div className="flex items-center gap-3 px-3 py-3 bg-slate-800/60 border border-slate-700/50">
-          <div className="w-8 h-8 rounded-full bg-[#2c5aa0]/30 border border-[#2c5aa0]/40 flex items-center justify-center">
-            <span className="text-[#2c5aa0] text-xs font-semibold">
+          <div className="w-8 h-8 rounded-full bg-[#1a3a73]/30 border border-[#1a3a73]/40 flex items-center justify-center">
+            <span className="text-[#1a3a73] text-xs font-semibold">
               {profile.displayName.charAt(0).toUpperCase()}
             </span>
           </div>
@@ -364,7 +364,7 @@ export default function AdminShell({ profile }: { profile: UserProfile }) {
                     onClick={() => navigate(item.id)}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-all duration-150 text-left relative ${
                       isActive
-                        ? "bg-[#2c5aa0] text-white"
+                        ? "bg-[#1a3a73] text-white"
                         : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
                     }`}
                   >
@@ -411,7 +411,7 @@ export default function AdminShell({ profile }: { profile: UserProfile }) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="min-h-screen bg-slate-50" style={{ fontFamily: "var(--font-sans)" }}>
       <HamburgerButton open={mobileOpen} onClick={() => setMobileOpen((v) => !v)} />
 
       {/* Mobile overlay */}
@@ -424,13 +424,13 @@ export default function AdminShell({ profile }: { profile: UserProfile }) {
 
       <div className="flex min-h-screen">
         {/* Sidebar — desktop */}
-        <aside className="hidden lg:flex lg:w-64 xl:w-72 bg-[#0f172a] flex-col fixed inset-y-0 left-0 z-30">
+        <aside className="hidden lg:flex lg:w-64 xl:w-72 bg-[#0a1630] flex-col fixed inset-y-0 left-0 z-30">
           {sidebarContent}
         </aside>
 
         {/* Sidebar — mobile drawer */}
         <aside
-          className={`lg:hidden fixed inset-y-0 left-0 z-50 w-72 bg-[#0f172a] flex flex-col transform transition-transform duration-200 ${
+          className={`lg:hidden fixed inset-y-0 left-0 z-50 w-72 bg-[#0a1630] flex flex-col transform transition-transform duration-200 ${
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -449,7 +449,7 @@ export default function AdminShell({ profile }: { profile: UserProfile }) {
                 </p>
                 <h1
                   className="text-xl font-light text-slate-900 leading-tight"
-                  style={{ fontFamily: "'Cormorant', serif" }}
+                  style={{ fontFamily: "var(--font-serif)" }}
                 >
                   {activeItem.label}
                 </h1>
@@ -462,7 +462,7 @@ export default function AdminShell({ profile }: { profile: UserProfile }) {
               <span>/</span>
               <span className="text-slate-600">Admin</span>
               <span>/</span>
-              <span className="text-[#2c5aa0]">{activeItem.label}</span>
+              <span className="text-[#1a3a73]">{activeItem.label}</span>
             </div>
           </header>
 

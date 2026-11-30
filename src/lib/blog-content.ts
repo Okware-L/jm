@@ -1,4 +1,5 @@
 import slugify from "slugify";
+import { EVENT_POST_INPUTS } from "./blog-events";
 
 export interface BlogPostRecord {
   id: string;
@@ -10,15 +11,20 @@ export interface BlogPostRecord {
   readingTime: number;
   category: string;
   excerpt: string;
+  /** Optional cover image (path under /public) shown on cards and post headers. */
+  coverImage?: string;
+  coverAlt?: string;
 }
 
-interface BlogSeedInput {
+export interface BlogSeedInput {
   title: string;
   category: string;
   date: string;
   excerpt: string;
   content: string;
   author?: string;
+  coverImage?: string;
+  coverAlt?: string;
 }
 
 const estimateReadingTime = (content: string) =>
@@ -31,6 +37,8 @@ const createSeedPost = ({
   excerpt,
   content,
   author = "JM Group",
+  coverImage,
+  coverAlt,
 }: BlogSeedInput): BlogPostRecord => {
   const slug = slugify(title, { lower: true, strict: true });
   return {
@@ -43,10 +51,12 @@ const createSeedPost = ({
     readingTime: estimateReadingTime(content),
     category,
     excerpt,
+    ...(coverImage ? { coverImage, coverAlt: coverAlt ?? title } : {}),
   };
 };
 
 export const SEEDED_BLOG_POSTS: BlogPostRecord[] = [
+  ...EVENT_POST_INPUTS.map(createSeedPost),
   createSeedPost({
     title: "When Do They Call Us? – Client Protocol",
     category: "Client Protocol",
@@ -414,10 +424,7 @@ export const mergeBlogPosts = (posts: BlogPostRecord[]) => {
 export const getFeaturedBlogPosts = (limit = 5) =>
   getSeededBlogPosts().slice(0, limit);
 
-export const getSpotlightBlogPost = () =>
-  getSeededBlogPosts().find(
-    (post) => post.slug === "traditional-equities-integration-procedure-and-ai-assistance",
-  ) ?? getSeededBlogPosts()[0];
+export const getSpotlightBlogPost = () => getSeededBlogPosts()[0];
 
 export const findSeededBlogPostBySlug = (slug: string) =>
   getSeededBlogPosts().find((post) => post.slug === slug) ?? null;

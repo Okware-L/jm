@@ -1,6 +1,6 @@
-import Footer from "@/components/Footer";
 import Link from "next/link";
 
+import PageHero from "@/components/ds/PageHero";
 const TERMS_SECTIONS = [
   {
     title: "Use of the Site",
@@ -27,18 +27,7 @@ const TERMS_SECTIONS = [
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-teal-50 text-slate-900">
-      <section className="border-b border-slate-200 px-6 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(48px,7vw,88px)]">
-        <p className="mb-4 font-sans text-[11px] uppercase tracking-[0.24em] text-slate-500">
-          Legal
-        </p>
-        <h1 className="font-serif text-[clamp(2.8rem,7vw,6rem)] font-light tracking-[-0.04em] leading-[1.02]">
-          Terms of <em style={{ color: "var(--accent)" }}>Service</em>
-        </h1>
-        <p className="mt-6 max-w-3xl font-sans text-[clamp(14px,1.4vw,17px)] font-light leading-[1.9] text-slate-600">
-          These terms set the baseline rules for accessing and using the JM-Qafri site and
-          related platform experiences.
-        </p>
-      </section>
+      <PageHero eyebrow="Legal" title={<>Terms of <em>service</em></>} seed={53} lede={"These terms set the baseline rules for accessing and using the JM-Qafri site and related platform experiences."} />
 
       <section className="border-b border-slate-200 px-6 md:px-[var(--pad-x)] py-[var(--section-y)]">
         <div className="grid gap-6">
@@ -63,7 +52,6 @@ export default function TermsPage() {
         </p>
       </section>
 
-      <Footer />
     </div>
   );
 }

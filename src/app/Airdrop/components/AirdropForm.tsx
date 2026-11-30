@@ -1,8 +1,7 @@
 "use client";
 
+import { submitForm } from "@/lib/api-client";
 import {  useState } from "react";
-import { db } from "./config";
-import { collection, addDoc, Timestamp } from "firebase/firestore";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,13 +29,12 @@ export default function AirdropForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await addDoc(collection(db, "airdropApplications"), {
+      await submitForm("airdropApplication", {
         name: formData.name,
         email: formData.email,
         ethWallet: formData.ethWallet,
         message: formData.message,
         amount: formData.amount,
-        timestamp: Timestamp.now(),
       });
       toast.success("Airdrop application submitted successfully");
       setFormData({

@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Public valuation questionnaire: write-once, size/type limited, never readable by clients.
+    match /valuationDocuments/{file} {
+      allow create: if request.resource.size < 10 * 1024 * 1024
+                    && request.resource.contentType.matches('application/pdf|image/.*|application/(msword|vnd\\.openxmlformats-officedocument\\..*)');
+      allow read, update, delete: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

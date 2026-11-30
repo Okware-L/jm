@@ -1,5 +1,3 @@
-"use client";
-
 import type { UserRole } from "./auth";
 import type {
   ClientRecord,
@@ -195,7 +193,13 @@ export function canAccessDocument(
   }
 
   if (profile.platformRole === "company_user" && profile.companyId && document.companyId === profile.companyId) {
-    return true;
+    // Company-owned documents are visible company-wide. Client-submitted documents
+    // (KYC etc.) are limited to company admins and the client's assigned worker.
+    if (document.ownerType !== "client" || profile.orgRole === "org:admin") return true;
+
+    const me = bundle.workers.find((w) => w.userId === profile.uid || w.id === profile.entityId);
+    const owner = bundle.clients.find((c) => c.userId === document.clientId);
+    if (me && owner && owner.assignedWorkerId === me.id) return true;
   }
 
   const explicitAccess = bundle.documentAccess.some(

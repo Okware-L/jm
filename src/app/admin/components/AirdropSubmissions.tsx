@@ -1,8 +1,7 @@
 "use client";
 
+import { adminData } from "@/lib/api-client";
 import { useEffect, useState } from "react";
-import { db } from "../../../../firebseConfig";
-import { collection, getDocs, deleteDoc, doc } from "firebase/firestore";
 
 interface AirdropSubmission {
   id: string;
@@ -18,17 +17,13 @@ const AirdropSubmissions = () => {
   const [loading, setLoading] = useState(true);
 
   const fetchSubmissions = async () => {
-    const snapshot = await getDocs(collection(db, "airdropApplications"));
-    const data = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    })) as AirdropSubmission[];
+    const data = await adminData.list<AirdropSubmission>("airdropApplications");
     setSubmissions(data);
     setLoading(false);
   };
 
   const handleDelete = async (id: string) => {
-    await deleteDoc(doc(db, "airdropApplications", id));
+    await adminData.remove("airdropApplications", id);
     setSubmissions(submissions.filter((sub) => sub.id !== id));
   };
 

@@ -1,10 +1,9 @@
 // ./components/TestimonialForm.tsx
 
 import React, { useState } from "react";
+import { submitForm } from "@/lib/api-client";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { db } from "../../../firebseConfig"; // Ensure this import path is correct
-import { addDoc, collection } from "firebase/firestore";
 
 const TestimonialForm: React.FC = () => {
   const [testimonial, setTestimonial] = useState("");
@@ -16,9 +15,8 @@ const TestimonialForm: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      await addDoc(collection(db, "testimonials"), {
+      await submitForm("testimonial", {
         text: testimonial,
-        createdAt: new Date(),
       });
       setTestimonial("");
       alert("Thank you for your testimonial!");

@@ -1,8 +1,7 @@
 // pages/jobApply.js
 
+import { submitForm } from "@/lib/api-client";
 import React, { useState } from "react";
-import { db } from "../../firebseConfig";
-import { collection, addDoc } from "firebase/firestore";
 import { toast } from "sonner";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
@@ -27,16 +26,14 @@ const JobApply = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const col = collection(db, "jobApplications");
     try {
-      await addDoc(col, {
+      await submitForm("jobApplication", {
         fullName: application.fullName,
         email: application.email,
         experience: application.experience,
         jobTitle: application.jobTitle,
         resume: application.resume,
         // coverLetter: application.coverLetter,
-        timestamp: new Date(),
       });
       toast("Application submitted successfully", {
         variant: "success",

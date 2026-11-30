@@ -340,7 +340,6 @@ export default function ArtistsPage(): JSX.Element {
         <FeaturedSection />
         <AllArtistsSection />
         <CTASection />
-        <Footer />
       </main>
     </>
   );

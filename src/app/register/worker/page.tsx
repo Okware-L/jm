@@ -2,7 +2,7 @@
 
 export default function WorkerRegisterPage() {
   return (
-    <div className="min-h-screen bg-white" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="min-h-screen bg-white" style={{ fontFamily: "var(--font-sans)" }}>
       <div className="border-b border-slate-200 px-6 py-4 flex items-center justify-between">
         <a
           href="/register"
@@ -24,10 +24,10 @@ export default function WorkerRegisterPage() {
           </p>
           <h1
             className="text-slate-900 leading-tight tracking-[-0.02em] mb-3"
-            style={{ fontFamily: "'Cormorant', serif", fontSize: "clamp(2rem, 3.5vw, 2.8rem)", fontWeight: 300 }}
+            style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(2rem, 3.5vw, 2.8rem)", fontWeight: 300 }}
           >
             Worker accounts are<br />
-            <em style={{ fontStyle: "italic", color: "#2c5aa0" }}>company-managed</em>
+            <em style={{ fontStyle: "italic", color: "#1a3a73" }}>company-managed</em>
           </h1>
           <p className="text-sm text-slate-500 leading-relaxed">
             Account managers are provisioned and assigned by a company admin. Ask your company admin to create or activate your worker access inside the company workspace.
@@ -40,7 +40,7 @@ export default function WorkerRegisterPage() {
           </p>
           <a
             href="/signin"
-            className="inline-block px-6 py-2.5 text-[11px] uppercase tracking-[0.18em] border border-[#2c5aa0] text-[#2c5aa0] hover:bg-[#2c5aa0] hover:text-white transition-all duration-300"
+            className="inline-block px-6 py-2.5 text-[11px] uppercase tracking-[0.18em] border border-[#1a3a73] text-[#1a3a73] hover:bg-[#1a3a73] hover:text-white transition-all duration-300"
           >
             Back to Sign In
           </a>

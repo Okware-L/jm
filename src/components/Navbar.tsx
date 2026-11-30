@@ -1,186 +1,229 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-//import { ConnectButton } from "thirdweb/react";
-//import { client } from "@/app/client";
-//import { createWallet, inAppWallet } from "thirdweb/wallets";
-//import { sepolia } from "thirdweb/chains";
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import gsap from "gsap";
-import Image from "next/image";
+import { useAuth } from "@clerk/nextjs";
+import SectorIcon, { type SectorIconName } from "@/components/art/SectorIcon";
+import { Arrow } from "@/components/ds/Button";
 
-/* ── Wallets ──────────────────────────────── */
-// const wallets = [
-//   inAppWallet({
-//     auth: { options: ["google", "discord", "telegram", "email", "passkey"] },
-//   }),
-//   createWallet("io.metamask"),
-//   createWallet("com.coinbase.wallet"),
-//   createWallet("me.rainbow"),
-//   createWallet("io.rabby"),
-//   createWallet("io.zerion.wallet"),
-// ];
+interface Item { href: string; label: string; blurb: string; icon: SectorIconName }
+interface Group { key: string; label: string; intro: string; items: Item[] }
 
-/* ── Opaque-from-load pages ───────────────── */
-const OPAQUE_PAGES = [
-  "/Architecture", "/About", "/Airdrop", "/Invest", "/user",
-  "/pharma", "/contact", "/petition", "/careers", "/charity",
-  "/blog", "/FAQ", "/partnership", "/Acquisitions", "/admin",
+const GROUPS: Group[] = [
+  {
+    key: "solutions",
+    label: "Solutions",
+    intro: "Wealth, markets and ventures, under one roof.",
+    items: [
+      { href: "/Invest", label: "Invest", blurb: "Equities, real assets and DeFi, managed with care.", icon: "invest" },
+      { href: "/markets", label: "Markets", blurb: "Sector markets and liquidity you can follow.", icon: "finance" },
+      { href: "/Acquisitions", label: "Acquisitions", blurb: "Valuation and capital for growing businesses.", icon: "property" },
+      { href: "/membership", label: "Membership", blurb: "Join the network of business leaders.", icon: "network" },
+      { href: "/pharma", label: "Pharma", blurb: "Clinics and healthcare that reach further.", icon: "pharma" },
+      { href: "/charity", label: "Charity", blurb: "Giving that is accountable and visible.", icon: "charity" },
+      { href: "/art", label: "Art", blurb: "Artists, contests and collectors.", icon: "art" },
+      { href: "/architecture", label: "Architecture", blurb: "A contest for the next generation.", icon: "tech" },
+    ],
+  },
+  {
+    key: "company",
+    label: "Company",
+    intro: "Who we are, and who we build with.",
+    items: [
+      { href: "/About", label: "About us", blurb: "Our network, philosophy and purpose.", icon: "wealth" },
+      { href: "/portfolio", label: "Portfolio", blurb: "What we back and why.", icon: "blockchain" },
+      { href: "/partnership", label: "Partnership", blurb: "Work with us as a solution partner.", icon: "key" },
+      { href: "/careers", label: "Careers", blurb: "Roles and open tenders.", icon: "ai" },
+      { href: "/petition", label: "Petition", blurb: "Add your name to our cause.", icon: "document" },
+      { href: "/contact", label: "Contact", blurb: "Speak with our team.", icon: "agriculture" },
+    ],
+  },
+  {
+    key: "insights",
+    label: "Insights",
+    intro: "Research and answers, in plain language.",
+    items: [
+      { href: "/blog", label: "Research", blurb: "Our latest thinking on markets and sectors.", icon: "document" },
+      { href: "/FAQ", label: "Questions", blurb: "How accounts, custody and access work.", icon: "shield" },
+      { href: "/legal", label: "Legal", blurb: "Disclaimers and important information.", icon: "shield" },
+    ],
+  },
 ];
 
-/* ── Nav link data ────────────────────────── */
-const NAV_LINKS = [
-  { href: "/About",    label: "About" },
-  { href: "/Invest",   label: "Solutions" },
-  { href: "/contact",  label: "Contact" },
-];
+const BARE_ROUTES = ["/register", "/signin", "/sign-up", "/admin", "/dashboard", "/company", "/worker", "/client", "/funding"];
 
-const MOBILE_LINKS = [
-  { href: "/About",        label: "About" },
-  { href: "/Invest",       label: "Solutions" },
-  { href: "/Acquisitions", label: "Acquisitions" },
-  { href: "/pharma",       label: "Pharma" },
-  { href: "/charity",      label: "Charity" },
-  { href: "/FAQ",          label: "FAQ" },
-  { href: "/contact",      label: "Contact" },
-];
-
-/* ─────────────────────────────────────────────
-   Component
-───────────────────────────────────────────── */
 export default function Navbar() {
   const pathname = usePathname();
+  const { isSignedIn } = useAuth();
+  const [open, setOpen] = useState<string | null>(null);
+  const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  /* Scroll detection */
+  const hide = BARE_ROUTES.some((r) => pathname.startsWith(r));
+
+  useEffect(() => { setOpen(null); setMobile(false); }, [pathname]);
+
   useEffect(() => {
-    if (OPAQUE_PAGES.includes(pathname)) {
-      setScrolled(true);
-      return;
-    }
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
-
-  /* GSAP entrance — runs once after mount */
-  useEffect(() => {
-    if (!navRef.current) return;
-    gsap.fromTo(
-      navRef.current,
-      { y: -40, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", delay: 2.2 }
-    );
   }, []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(null); setMobile(false); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = mobile ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [mobile]);
+
+  const hoverOpen = useCallback((key: string) => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setOpen(key);
+  }, []);
+  const hoverClose = useCallback(() => {
+    closeTimer.current = setTimeout(() => setOpen(null), 140);
+  }, []);
+
+  if (hide) return null;
+
+  const active = GROUPS.find((g) => g.key === open) ?? null;
+
   return (
-    <nav
-      ref={navRef}
-      className={[
-        "fixed top-0 left-0 right-0 z-50 flex items-center justify-between",
-        "px-6 md:px-[clamp(24px,5vw,72px)] py-5 md:py-6",
-        "transition-all duration-500",
-        scrolled
-          ? "border-b border-[var(--line)] bg-[var(--accent)]/5 backdrop-blur-md"
-          : "border-b border-accent bg-transparent ",
-      ].join(" ")}
-      style={{ opacity: 0 }} // GSAP will reveal
+    <header
+      className={`fixed inset-x-0 top-0 z-50 bg-paper transition-shadow duration-300 ${scrolled ? "shadow-[0_1px_0_var(--color-rule)]" : ""}`}
+      onMouseLeave={hoverClose}
     >
-
-      {/* Logo */}
-      <Link
-        href="/"
-      >
-        <Image
-          src="/jmlogoblack.svg"
-          alt="JM-Qafri Logo"
-          width={120}
-          height={40}
-          className="w-auto h-20"
-        />
-      </Link>
-
-      {/* Desktop links */}
-      <ul className="hidden md:flex items-center gap-9 list-none">
-        {NAV_LINKS.map(({ href, label }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              className={[
-                "relative text-[11px] font-light tracking-[0.16em] uppercase transition-colors duration-200",
-                pathname.startsWith(href)
-                  ? "text-[var(--black)]"
-                  : "text-[var(--grey)] hover:text-[var(--black)]",
-                "after:content-[''] after:absolute after:-bottom-0.5 after:left-0 after:right-0 after:h-px",
-                "after:bg-[var(--black)] after:scale-x-0 after:origin-left after:transition-transform after:duration-300",
-                "hover:after:scale-x-100",
-              ].join(" ")}
-            >
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      {/* Right actions */}
-      <div className="flex items-center gap-4">
-
-        {/* Mobile menu — shadcn Sheet */}
-        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetTrigger asChild>
-            <button
-              className="md:hidden flex flex-col gap-[5px] p-1"
-              aria-label="Open menu"
-            >
-              <span
-                className={[
-                  "block w-[20px] h-px bg-[var(--black)] transition-all duration-300",
-                  sheetOpen ? "rotate-45 translate-y-[6px]" : "",
-                ].join(" ")}
-              />
-              <span
-                className={[
-                  "block w-[20px] h-px bg-[var(--black)] transition-all duration-300",
-                  sheetOpen ? "-rotate-45 -translate-y-[1.5px]" : "",
-                ].join(" ")}
-              />
-            </button>
-          </SheetTrigger>
-
-          <SheetContent
-            side="right"
-            className="w-full max-w-sm bg-[var(--white)] border-l border-[var(--line)] p-0 flex flex-col justify-end"
-          >
-            <nav className="px-8 pb-16 pt-24 flex flex-col">
-              {MOBILE_LINKS.map(({ href, label }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setSheetOpen(false)}
-                  className={[
-                    "block font-serif text-[clamp(2.2rem,8vw,4.5rem)] font-light",
-                    "tracking-[-0.025em] leading-[1.05]",
-                    "border-t border-[var(--line)] py-3",
-                    "text-[var(--black)] hover:text-[var(--grey)] transition-colors duration-200",
-                    "last:border-b",
-                  ].join(" ")}
-                >
-                  {label}
-                </Link>
-              ))}
-
-            </nav>
-          </SheetContent>
-        </Sheet>
+      {/* utility strip */}
+      <div className="on-ink hidden bg-ink text-paper/70 lg:block">
+        <div className="container-x flex h-9 items-center justify-between text-[11px] tracking-[0.06em]">
+          <p className="text-paper/55">Wealth, markets and community. Built on trust.</p>
+          <nav aria-label="Utility" className="flex items-center gap-6">
+            <Link href="/contact" className="hover:text-white">Contact</Link>
+            <Link href="/FAQ" className="hover:text-white">FAQ</Link>
+            <Link href="/legal" className="hover:text-white">Legal</Link>
+          </nav>
+        </div>
       </div>
-    </nav>
+
+      {/* main bar */}
+      <div className="container-x flex h-[68px] items-center justify-between lg:h-[76px]">
+        <Link href="/" aria-label="JM-Qafri home" className="shrink-0">
+          <Image src="/jmlogoblack.svg" alt="JM-Qafri" width={120} height={40} priority className="h-12 w-auto lg:h-16" />
+        </Link>
+
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {GROUPS.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              aria-expanded={open === g.key}
+              aria-haspopup="true"
+              onMouseEnter={() => hoverOpen(g.key)}
+              onFocus={() => hoverOpen(g.key)}
+              onClick={() => setOpen(open === g.key ? null : g.key)}
+              className={`relative px-4 py-2 text-[13px] font-medium tracking-[0.04em] transition-colors ${open === g.key ? "text-brand" : "text-ink hover:text-brand"}`}
+            >
+              {g.label}
+              <span className={`absolute inset-x-4 -bottom-0.5 h-px bg-brass transition-transform duration-300 ${open === g.key ? "scale-x-100" : "scale-x-0"}`} />
+            </button>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-5 lg:flex">
+          {isSignedIn ? (
+            <Link href="/dashboard" className="bg-brand px-6 py-2.5 text-[12px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-dark">
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link href="/signin" className="link-draw text-[13px] font-medium text-ink">Sign in</Link>
+              <Link href="/register" className="bg-brand px-6 py-2.5 text-[12px] font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-dark">
+                Open an account
+              </Link>
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="relative h-10 w-10 lg:hidden"
+          aria-label={mobile ? "Close menu" : "Open menu"}
+          aria-expanded={mobile}
+          onClick={() => setMobile((v) => !v)}
+        >
+          <span className={`absolute left-2 top-[15px] h-px w-6 bg-ink transition-transform duration-300 ${mobile ? "translate-y-[5px] rotate-45" : ""}`} />
+          <span className={`absolute left-2 top-[25px] h-px w-6 bg-ink transition-transform duration-300 ${mobile ? "-translate-y-[5px] -rotate-45" : ""}`} />
+        </button>
+      </div>
+
+      {/* mega menu */}
+      {active && (
+        <div className="absolute inset-x-0 top-full hidden border-t border-rule bg-paper shadow-[0_24px_48px_-24px_rgba(10,22,48,0.25)] lg:block" onMouseEnter={() => closeTimer.current && clearTimeout(closeTimer.current)}>
+          <div className="container-x grid grid-cols-[280px_1fr] gap-16 py-12">
+            <div>
+              <p className="eyebrow eyebrow-rule mb-5 text-slate-400">{active.label}</p>
+              <p className="display text-[1.9rem] leading-[1.15] text-ink">{active.intro}</p>
+            </div>
+            <ul className="grid grid-cols-2 gap-x-10 gap-y-1 xl:grid-cols-3">
+              {active.items.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="group flex gap-4 border-t border-rule py-5 hover:border-brass">
+                    <SectorIcon name={item.icon} className="mt-0.5 h-6 w-6 shrink-0 text-brand" />
+                    <span>
+                      <span className="flex items-center gap-2 text-[15px] font-medium text-ink">
+                        {item.label}
+                        <Arrow className="text-brass opacity-0 transition-opacity group-hover:opacity-100" />
+                      </span>
+                      <span className="mt-1 block text-[13px] leading-relaxed text-slate-500">{item.blurb}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* mobile sheet */}
+      {mobile && (
+        <div className="fixed inset-x-0 bottom-0 top-[68px] overflow-y-auto bg-paper lg:hidden">
+          <div className="container-x py-8">
+            {GROUPS.map((g) => (
+              <div key={g.key} className="mb-8">
+                <p className="eyebrow eyebrow-rule mb-3 text-slate-400">{g.label}</p>
+                <ul>
+                  {g.items.map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} className="flex items-center justify-between border-t border-rule py-4 text-[17px] text-ink">
+                        {item.label}
+                        <Arrow className="text-brass" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div className="flex flex-col gap-3 pt-2">
+              {isSignedIn ? (
+                <Link href="/dashboard" className="bg-brand py-4 text-center text-[12px] font-medium uppercase tracking-[0.14em] text-white">Dashboard</Link>
+              ) : (
+                <>
+                  <Link href="/register" className="bg-brand py-4 text-center text-[12px] font-medium uppercase tracking-[0.14em] text-white">Open an account</Link>
+                  <Link href="/signin" className="border border-ink py-4 text-center text-[12px] font-medium uppercase tracking-[0.14em] text-ink">Sign in</Link>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

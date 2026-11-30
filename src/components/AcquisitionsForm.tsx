@@ -1,8 +1,8 @@
 "use client"
 
+import { submitForm } from "@/lib/api-client";
 import { useState } from 'react';
-import { db } from '../../firebseConfig';
-import { collection, addDoc } from 'firebase/firestore';
+import { app } from "../../firebseConfig";
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { toast } from 'sonner';
 import { Input } from './ui/input';
@@ -48,18 +48,16 @@ export default function AcquisitionsForm() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const col = collection(db, 'acquisitionsData');
-
     try {
       let fileUrl = '';
       if (document) {
-        const storage = getStorage();
+        const storage = getStorage(app);
         const fileRef = ref(storage, `valuationDocuments/${document.name}-${Date.now()}`);
         await uploadBytes(fileRef, document);
         fileUrl = await getDownloadURL(fileRef);
       }
 
-      await addDoc(col, {
+      await submitForm("acquisition", {
         ...acquisitionData,
         documentUrl: fileUrl,
       });

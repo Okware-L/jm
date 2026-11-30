@@ -1,10 +1,10 @@
 "use client"
 
 import React, { useRef, useEffect } from "react";
-import Footer from "@/components/Footer";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import PageHero from "@/components/ds/PageHero";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function AcquisitionsPage() {
@@ -42,14 +42,7 @@ export default function AcquisitionsPage() {
   return (
     <div className="min-h-screen">
       {/* Compact Hero */}
-      <section className="px-6 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(48px,7vw,88px)] border-b border-slate-200">
-        <h1 className="acquisitions-hero-title font-serif text-[clamp(2.8rem,7vw,6rem)] font-light tracking-[-0.04em] leading-[1.05] mb-6">
-          Explore Business Acquisitions & <em className="italic" style={{ color: "var(--accent)" }}>Valuation</em>
-        </h1>
-        <p className="acquisitions-hero-desc font-sans text-[clamp(15px,1.6vw,19px)] font-light leading-[1.8] text-slate-600 max-w-2xl">
-          Buy, sell, or value businesses with confidence through our comprehensive platform.
-        </p>
-      </section>
+      <PageHero eyebrow="Acquisitions & valuation" title={<>Explore business <em>acquisitions</em> &amp; valuation</>} seed={8} lede={"Buy, sell, or value businesses with confidence through our comprehensive platform."} titleClass="acquisitions-hero-title" />
 
       {/* Hero Image */}
 
@@ -197,7 +190,6 @@ export default function AcquisitionsPage() {
         </div>
       </section>
 
-      <Footer />
     </div>
   );
 }

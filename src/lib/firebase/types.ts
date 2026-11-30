@@ -1,5 +1,5 @@
 // lib/firebase/types.ts
-import { Timestamp, FieldValue } from 'firebase/firestore';
+import { Timestamp, FieldValue } from 'firebase-admin/firestore';
 
 // Base interface with Firestore timestamps
 export interface BaseDocument {

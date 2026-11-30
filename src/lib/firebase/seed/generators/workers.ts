@@ -1,5 +1,5 @@
 // lib/firebase/seed/generators/workers.ts
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp } from 'firebase-admin/firestore';
 import { WorkerProfile } from '../../types';
 import { faker } from '@faker-js/faker';
 

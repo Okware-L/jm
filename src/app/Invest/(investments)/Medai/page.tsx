@@ -1,6 +1,5 @@
 "use client";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import PageHero from "@/components/ds/PageHero";
 import { motion } from "framer-motion";
 //import Image from "next/image";
 //import claire1 from "../public/claire1.jpeg";
@@ -8,18 +7,8 @@ import { motion } from "framer-motion";
 const Page = () => {
   return (
     <div>
-      <Navbar />
-      <div className="min-h-screen bg-white p-6 pt-32">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="mb-8 text-center"
-        >
-          <h1 className="py-8 text-5xl font-light text-slate-900">
-            Introduction to AI in Medicine
-          </h1>
-        </motion.div>
+      <PageHero eyebrow="Invest · AI in medicine" title={<>Introduction to <em>AI in medicine</em></>} seed={93} />
+      <div className="min-h-screen bg-paper p-6 pt-12">
 
         <section className="mb-8 flex flex-col lg:flex-row">
           <motion.div
@@ -28,7 +17,7 @@ const Page = () => {
             transition={{ duration: 0.5 }}
             className="mb-8 rounded-lg bg-slate-50 p-6 shadow-lg lg:mb-0 lg:mr-4 lg:w-1/2"
           >
-            <h2 className="text-2xl font-normal text-indigo-900">
+            <h2 className="text-2xl font-normal text-brand">
               Diagnostic Applications of AI
             </h2>
             <p className="mt-4 font-light text-slate-700">
@@ -46,7 +35,7 @@ const Page = () => {
             transition={{ duration: 0.5 }}
             className="rounded-lg bg-slate-50 p-6 shadow-lg lg:w-1/2"
           >
-            <h2 className="text-2xl font-normal text-indigo-900">
+            <h2 className="text-2xl font-normal text-brand">
               Predictive Analytics
             </h2>
             <p className="mt-4 font-light text-slate-700">
@@ -66,7 +55,7 @@ const Page = () => {
             transition={{ duration: 0.5 }}
             className="mb-8"
           >
-            <h2 className="text-2xl font-normal text-indigo-900">
+            <h2 className="text-2xl font-normal text-brand">
               Clinical Decision Support
             </h2>
             <p className="mt-4 font-light text-slate-700">
@@ -86,7 +75,7 @@ const Page = () => {
             className="mb-8 flex flex-col lg:flex-row"
           >
             <div className="mb-8 lg:mb-0 lg:mr-4 lg:w-1/2">
-              <h2 className="text-2xl font-normal text-indigo-900">
+              <h2 className="text-2xl font-normal text-brand">
                 Importance of Data Processing in AI-Powered Diagnostics
               </h2>
               <p className="mt-4 font-light text-slate-700">
@@ -105,9 +94,9 @@ const Page = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="rounded-lg bg-indigo-50 p-6 shadow-lg"
+            className="rounded-lg bg-paper-2 p-6 shadow-lg"
           >
-            <h2 className="text-2xl font-normal text-indigo-900">
+            <h2 className="text-2xl font-normal text-brand">
               Time-Saving Benefits of AI-Assisted Diagnosis
             </h2>
             <p className="mt-4 font-light text-slate-700">
@@ -123,9 +112,9 @@ const Page = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="rounded-lg bg-indigo-50 p-6 shadow-lg"
+            className="rounded-lg bg-paper-2 p-6 shadow-lg"
           >
-            <h2 className="text-2xl font-normal text-indigo-900">
+            <h2 className="text-2xl font-normal text-brand">
               Challenges and Limitations of AI in Medical Diagnostics
             </h2>
             <p className="mt-4 font-light text-slate-700">
@@ -141,9 +130,9 @@ const Page = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="rounded-lg bg-indigo-50 p-6 shadow-lg"
+            className="rounded-lg bg-paper-2 p-6 shadow-lg"
           >
-            <h2 className="text-2xl font-normal text-indigo-900">
+            <h2 className="text-2xl font-normal text-brand">
               Ethical Considerations in AI-Driven Healthcare
             </h2>
             <p className="mt-4 font-light text-slate-700">
@@ -157,9 +146,9 @@ const Page = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="rounded-lg bg-indigo-50 p-6 shadow-lg"
+            className="rounded-lg bg-paper-2 p-6 shadow-lg"
           >
-            <h2 className="text-2xl font-normal text-indigo-900">
+            <h2 className="text-2xl font-normal text-brand">
               Integrating AI with Human Expertise
             </h2>
             <p className="mt-4 font-light text-slate-700">
@@ -175,9 +164,9 @@ const Page = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="mb-8 rounded-lg bg-indigo-50 p-6 shadow-lg"
+            className="mb-8 rounded-lg bg-paper-2 p-6 shadow-lg"
           >
-            <h2 className="text-2xl font-normal text-indigo-900">
+            <h2 className="text-2xl font-normal text-brand">
               Future Outlook and Opportunities
             </h2>
             <p className="mt-4 font-light text-slate-700">
@@ -194,9 +183,9 @@ const Page = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="mb-8 rounded-lg bg-indigo-50 p-6 shadow-lg"
+            className="mb-8 rounded-lg bg-paper-2 p-6 shadow-lg"
           >
-            <h2 className="text-2xl font-normal text-indigo-900">
+            <h2 className="text-2xl font-normal text-brand">
               Personalized and Preventive Care
             </h2>
             <p className="mt-4 font-light text-slate-700">
@@ -210,7 +199,6 @@ const Page = () => {
           </motion.div>
         </section>
       </div>
-      <Footer />
     </div>
   );
 };

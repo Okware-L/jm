@@ -3,10 +3,10 @@
 
 import React, { useRef, useEffect } from "react";
 import Link  from "next/link";
-import Footer from "@/components/Footer";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import PageHero from "@/components/ds/PageHero";
 gsap.registerPlugin(ScrollTrigger);
 
 const CHARITY_SECTIONS = [
@@ -79,14 +79,7 @@ export default function CharityPage() {
   return (
     <div className="min-h-screen" ref={sectionRef}>
       {/* Compact Hero */}
-      <section className="px-6 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(48px,7vw,88px)] border-b border-slate-200">
-        <h1 className="charity-hero-title font-serif text-[clamp(2.8rem,7vw,6rem)] font-light tracking-[-0.04em] leading-[1.05] mb-6">
-          Join Us in Making a <em className="italic" style={{ color: "var(--accent)" }}>Difference</em>
-        </h1>
-        <p className="charity-hero-desc font-sans text-[clamp(15px,1.6vw,19px)] font-light leading-[1.8] text-slate-600 max-w-2xl">
-          Leveraging wealth for systemic change across education, healthcare, and sustainable development.
-        </p>
-      </section>
+      <PageHero eyebrow="Charity" title={<>Join us in making <em>a difference</em></>} seed={23} lede={"Leveraging wealth for systemic change across education, healthcare, and sustainable development."} titleClass="charity-hero-title" />
 
       {/* Charity Sections */}
       <section className="border-t border-slate-200 px-6 md:px-[var(--pad-x)] py-[var(--section-y)] bg-slate-50">
@@ -169,7 +162,6 @@ export default function CharityPage() {
         </div>
       </section>
 
-      <Footer />
     </div>
   );
 }

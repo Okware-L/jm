@@ -66,7 +66,7 @@ export default function ErrorMonitoring() {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-2xl font-light text-slate-900" style={{ fontFamily: "'Cormorant', serif" }}>
+          <h2 className="text-2xl font-light text-slate-900" style={{ fontFamily: "var(--font-serif)" }}>
             Error Monitoring System
           </h2>
           <p className="text-sm text-slate-500 mt-1">
@@ -77,7 +77,7 @@ export default function ErrorMonitoring() {
           <button className="px-4 py-2 text-xs border border-slate-200 text-slate-600 hover:border-slate-300">
             Export Logs
           </button>
-          <button className="px-4 py-2 text-xs bg-[#2c5aa0] text-white hover:bg-[#1e4280]">
+          <button className="px-4 py-2 text-xs bg-[#1a3a73] text-white hover:bg-[#234b8f]">
             Configure Alerts
           </button>
         </div>
@@ -182,7 +182,7 @@ export default function ErrorMonitoring() {
                 </pre>
               </div>
               <div className="flex gap-3 pt-4 border-t border-slate-200">
-                <button className="px-4 py-2 text-xs bg-[#2c5aa0] text-white hover:bg-[#1e4280]">
+                <button className="px-4 py-2 text-xs bg-[#1a3a73] text-white hover:bg-[#234b8f]">
                   Mark Resolved
                 </button>
                 <button className="px-4 py-2 text-xs border border-slate-200 text-slate-600 hover:border-slate-300">

@@ -2,11 +2,11 @@
 
 
 import React, { useRef, useEffect, useState } from "react";
-import Footer from "@/components/Footer";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Check } from "lucide-react";
 
+import PageHero from "@/components/ds/PageHero";
 gsap.registerPlugin(ScrollTrigger);
 
 const MEMBERSHIP_TIERS = ["Associate", "Partner", "Patron"];
@@ -88,14 +88,7 @@ export default function MembershipApplyPage() {
   return (
     <div className="min-h-screen" ref={sectionRef}>
       {/* Compact Hero */}
-      <section className="px-6 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(48px,7vw,88px)] border-b border-slate-200">
-        <h1 className="apply-hero-title font-serif text-[clamp(2.8rem,7vw,6rem)] font-light tracking-[-0.04em] leading-[1.05] mb-6">
-          Membership <em className="italic" style={{ color: "var(--accent)" }}>Application</em>
-        </h1>
-        <p className="apply-hero-desc font-sans text-[clamp(15px,1.6vw,19px)] font-light leading-[1.8] text-slate-600 max-w-2xl">
-          Complete the form below to begin your membership journey. Our team will review your application within 3-5 business days.
-        </p>
-      </section>
+      <PageHero eyebrow="Membership" title={<>Membership <em>application</em></>} seed={37} lede={"Complete the form below to begin your membership journey. Our team will review your application within 3-5 business days."} titleClass="apply-hero-title" />
 
       {/* Application Form */}
       <section className="form-section border-t border-slate-200 px-6 md:px-[var(--pad-x)] py-[var(--section-y)] bg-slate-50">
@@ -495,7 +488,6 @@ export default function MembershipApplyPage() {
         </div>
       </section>
 
-      <Footer />
     </div>
   );
 }

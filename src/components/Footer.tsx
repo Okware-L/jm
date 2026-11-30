@@ -1,182 +1,68 @@
-"use client";
-
-import React, { useRef, useEffect } from "react";
+import React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import ContourField from "@/components/art/ContourField";
 
-gsap.registerPlugin(ScrollTrigger);
-
-/* ── Data ──────────────────────────────────── */
-const LATEST = [
-  { href: "/architecture",     title: "JM-QAFRI Network Architecture Contest", date: "01.02.2024" },
-  { href: "/Invest", title: "Invest in Farmers' Project",           date: "07.12.2023" },
-  { href: "https://learn.jmqafri.org", title: "Education Program Launch",       date: "27.11.2023" },
+const COLUMNS = [
+  { title: "Solutions", links: [["Invest", "/Invest"], ["Markets", "/markets"], ["Acquisitions", "/Acquisitions"], ["Membership", "/membership"], ["Pharma", "/pharma"], ["Charity", "/charity"], ["Art", "/art"]] },
+  { title: "Company", links: [["About us", "/About"], ["Portfolio", "/portfolio"], ["Partnership", "/partnership"], ["Careers", "/careers"], ["Petition", "/petition"], ["Contact", "/contact"]] },
+  { title: "Insights", links: [["Research", "/blog"], ["Questions", "/FAQ"], ["Architecture contest", "/architecture"], ["Education programme", "https://learn.jmqafri.org"]] },
 ];
 
-const COMPANY = [
-  { href: "/About",     label: "About Us" },
-  { href: "/careers",   label: "Careers" },
-  { href: "/charity",   label: "Charity" },
-  { href: "/FAQ",       label: "F.A.Q" },
-  {href: "/membership",   label: "Membership"},
-  { href: "/petition",  label: "Sign Our Petition" },
-];
+const SOCIALS = ["Facebook", "Instagram", "LinkedIn", "YouTube"];
 
-const SERVICES = [
-  { href: "/Invest",       label: "Invest" },
-  { href: "/Acquisitions", label: "Acquisitions" },
-  { href: "/pharma",       label: "Pharma" },
-  { href: "/partnership",   label: "Partnership" },
-  {href: "/art",         label: "Art" },
-  { href: "/contact",      label: "Contact" },
-
-];
-
-const SOCIALS = [
-  { label: "Facebook", href: "/contact" },
-  { label: "Instagram", href: "/contact" },
-  { label: "LinkedIn", href: "/contact" },
-  { label: "YouTube", href: "/contact" },
-];
-
-/* ─────────────────────────────────────────────
-   Component
-───────────────────────────────────────────── */
 export default function Footer() {
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(".footer-col", {
-        opacity: 0,
-        y: 28,
-        duration: 0.75,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: ref.current,
-          start: "top 85%",
-        },
-      });
-    }, ref);
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <footer
-      ref={ref}
-      id="footer"
-      className="bg-teal-50 border-t border-[var(--line)] px-6 md:px-[clamp(24px,5vw,72px)] pt-[clamp(56px,9vw,112px)] pb-[clamp(28px,4vw,40px)]"
-    >
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-x-10 gap-y-12 mb-[clamp(40px,6vw,72px)]">
+    <footer className="on-ink relative isolate overflow-hidden bg-ink text-paper">
+      <ContourField seed={21} rings={12} peaks={2} stroke="#7e93bd" className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-[0.16]" />
 
-        {/* Brand */}
-        <div className="footer-col">
-          <p className="font-serif text-[clamp(1.5rem,3vw,2.6rem)] font-light tracking-[-0.03em] leading-none mb-3">
-            JM-Qafri<br />
-            <em>Methuselah.</em>
-          </p>
-          <p className="text-[13px] font-light leading-[1.75] text-[var(--black)] mb-6 max-w-xs">
-            Global wealth management reimagined — bridging traditional finance,
-            DeFi innovation, and sustainable impact investing.
-          </p>
-          <div className="flex flex-wrap gap-4">
-            {SOCIALS.map(({ label, href }) => (
-              <Link
-                key={label}
-                href={href}
-                aria-label={label}
-                className="text-[11px] font-light tracking-[0.14em] uppercase text-[var(--grey)] hover:text-[var(--black)] transition-colors duration-200"
-              >
-                {label}
-              </Link>
+      <div className="container-x pb-10 pt-[clamp(64px,8vw,112px)]">
+        <div className="grid gap-14 lg:grid-cols-[1.3fr_2fr]">
+          <div>
+            <Image src="/jmwhite.svg" alt="JM-Qafri" width={120} height={40} className="mb-8 h-14 w-auto" />
+            <p className="display max-w-sm text-[clamp(1.6rem,2.4vw,2.2rem)] leading-[1.2] text-paper">
+              Forward-thinking. <em className="text-brass-light">Deeply human.</em>
+            </p>
+            <p className="mt-6 max-w-sm text-[13px] leading-relaxed text-paper/60">
+              A global wealth manager safeguarding assets through innovative solutions, from traditional markets to DeFi.
+            </p>
+            <ul className="mt-8 flex gap-5 text-[12px] tracking-[0.08em] text-paper/70">
+              {SOCIALS.map((s) => (
+                <li key={s}><Link href="/contact" aria-label={s} className="link-draw hover:text-white">{s}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+            {COLUMNS.map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <p className="eyebrow mb-5 text-brass-light">{col.title}</p>
+                <ul className="space-y-3">
+                  {col.links.map(([label, href]) => (
+                    <li key={label}>
+                      <Link
+                        href={href}
+                        target={href.startsWith("http") ? "_blank" : undefined}
+                        rel={href.startsWith("http") ? "noreferrer" : undefined}
+                        className="text-[14px] text-paper/75 transition-colors hover:text-white"
+                      >
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             ))}
           </div>
         </div>
 
-        {/* Latest Updates */}
-        <div className="footer-col">
-          <p className="text-[10px] font-light tracking-[0.25em] uppercase text-[var(--grey)] mb-5">
-            Latest
-          </p>
-          <ul className="space-y-0">
-            {LATEST.map(({ href, title, date }) => (
-              <li
-                key={href}
-                className="group pb-4 mb-0 border-b border-[var(--line)] last:border-none last:pb-0"
-              >
-                <Link href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined}>
-                  <span className="block text-[13px] font-light leading-[1.5] text-[var(--grey)] group-hover:text-[var(--black)] transition-colors duration-200 mb-1">
-                    {title}
-                  </span>
-                  <span className="text-[10px] font-light tracking-[0.12em] text-[var(--line)]">
-                    {date}
-                  </span>
-                </Link>
-              </li>
+        <div className="mt-16 flex flex-col gap-4 border-t border-paper/15 pt-6 text-[12px] text-paper/50 md:flex-row md:items-center md:justify-between">
+          <p>© {new Date().getFullYear()} JM-Qafri Methuselah. All rights reserved.</p>
+          <ul className="flex gap-6">
+            {[["Legal", "/legal"], ["Privacy", "/privacy"], ["Terms", "/terms"]].map(([label, href]) => (
+              <li key={href}><Link href={href} className="hover:text-white">{label}</Link></li>
             ))}
           </ul>
-        </div>
-
-        {/* Company */}
-        <div className="footer-col">
-          <p className="text-[10px] font-light tracking-[0.25em] uppercase text-[var(--grey)] mb-5">
-            Company
-          </p>
-          <ul className="space-y-[10px]">
-            {COMPANY.map(({ href, label }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="text-[13px] font-light text-[var(--grey)] hover:text-[var(--black)] transition-colors duration-200"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Services */}
-        <div className="footer-col">
-          <p className="text-[10px] font-light tracking-[0.25em] uppercase text-[var(--grey)] mb-5">
-            Services
-          </p>
-          <ul className="space-y-[10px]">
-            {SERVICES.map(({ href, label }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="text-[13px] font-light text-[var(--grey)] hover:text-[var(--black)] transition-colors duration-200"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Bottom bar */}
-      <div className="border-t pt-6 border-[var(--line)] pt-6 flex flex-wrap items-center justify-between gap-3"
-      style={{ borderColor: "rgba(37, 99, 168, 0.25)" }}
-      >
-        <p className="text-[11px] font-light tracking-[0.06em] text-[var(--grey)]">
-          ©2024 JM-Qafri Methuselah. All rights reserved.
-        </p>
-        <div className="flex gap-5">
-          {["/legal", "/privacy", "/terms"].map((href) => (
-            <Link
-              key={href}
-              href={href}
-              className="text-[11px] font-light tracking-[0.1em] text-[var(--grey)] capitalize hover:text-[var(--black)] transition-colors duration-200"
-            >
-              {href.replace("/", "")}
-            </Link>
-          ))}
         </div>
       </div>
     </footer>

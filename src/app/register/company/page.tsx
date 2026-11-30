@@ -1,347 +1,58 @@
-// app/register/company/page.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useOrganizationList } from "@clerk/nextjs";
-import AuthPanel from "../../../components/AuthPanel";
-import RegistrationSuccessScreen from "../../../components/RegistrationSuccessScreen";
-import { createCompanyAdminAccount, INDUSTRY_OPTIONS } from "../../../lib/platform";
-
-
-const STEPS = ["Company Details", "Contact & Web", "Confirm Identity"];
-
-const INPUT =
-  "w-full border-b border-slate-200 focus:border-[#2c5aa0] bg-transparent text-sm text-slate-700 pb-2 outline-none transition-colors duration-300 appearance-none";
-
-function Field({
-  label, error, children,
-}: {
-  label: string; error?: string; children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <label className="block text-[10px] uppercase tracking-[0.22em] text-slate-400 mb-2">
-        {label}
-      </label>
-      {children}
-      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
-    </div>
-  );
-}
-
-interface FormData {
-  companyName: string;
-  registrationNumber: string;
-  industry: string;
-  description: string;
-  employees: string;
-  founded: string;
-  phone: string;
-  website: string;
-  address: string;
-  city: string;
-  country: string;
-  fundingNeeds: string;
-  fundingAmount: string;
-  agreeTerms: boolean;
-}
-
-const EMPTY: FormData = {
-  companyName: "", registrationNumber: "", industry: "", description: "",
-  employees: "", founded: "", phone: "", website: "", address: "",
-  city: "", country: "Kenya", fundingNeeds: "", fundingAmount: "", agreeTerms: false,
-};
+import RegisterFrame from "@/components/register/RegisterFrame";
+import { Field, INPUT, TermsCheckbox } from "@/components/register/fields";
+import { INDUSTRY_OPTIONS } from "@/lib/platform";
+import { registerAccount } from "@/lib/api-client";
 
 export default function CompanyRegisterPage() {
-  const { isLoaded: organizationsLoaded, createOrganization, setActive } = useOrganizationList();
-  const [step, setStep] = useState(0);
-  const [form, setForm] = useState<FormData>(EMPTY);
-  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
- 
-  
+  const { isLoaded, createOrganization, setActive } = useOrganizationList();
+  const [companyName, setCompanyName] = useState("");
+  const [registrationNumber, setRegistrationNumber] = useState("");
+  const [industry, setIndustry] = useState("");
+  const [agree, setAgree] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  // If registration fails after the organisation is created, a retry must reuse it, not create a second one.
+  const orgId = useRef<string | null>(null);
 
-  const set = (key: keyof FormData, value: string | boolean) =>
-    setForm((f) => ({ ...f, [key]: value }));
-
-  const validateStep = () => {
-    const e: Partial<Record<keyof FormData, string>> = {};
-    if (step === 0) {
-      if (!form.companyName.trim())        e.companyName = "Required";
-      if (!form.registrationNumber.trim()) e.registrationNumber = "Required";
-      if (!form.industry)                  e.industry = "Required";
-      if (!form.description.trim())        e.description = "Required";
-    }
-    if (step === 1) {
-      if (!form.phone.trim()) e.phone = "Required";
-      if (!form.city.trim())  e.city  = "Required";
-    }
+  const submit = async () => {
+    const e: Record<string, string> = {};
+    if (!companyName.trim()) e.companyName = "Required";
+    if (!registrationNumber.trim()) e.registrationNumber = "Required";
+    if (!industry) e.industry = "Choose an industry";
+    if (!agree) e.agree = "Please accept the terms to continue";
     setErrors(e);
-    return Object.keys(e).length === 0;
-  };
+    if (Object.keys(e).length) return false;
 
-  const next = () => { if (validateStep()) setStep((s) => s + 1); };
-  const back = () => setStep((s) => s - 1);
-
-  // Called by AuthPanel once auth succeeds — receives uid + email
-  const handleAuth = async (uid: string, email: string) => {
-    if (!organizationsLoaded || !createOrganization || !setActive) {
-      throw new Error("Clerk organizations are still loading. Please try again in a moment.");
+    if (!isLoaded || !createOrganization || !setActive) {
+      throw new Error("Still loading. Please try again in a moment.");
     }
-
-    setSubmitting(true);
-    try {
-      const organization = await createOrganization({
-        name: form.companyName.trim(),
-      });
-
+    if (!orgId.current) {
+      const organization = await createOrganization({ name: companyName.trim() });
+      orgId.current = organization.id;
       await setActive({ organization: organization.id });
-
-      await createCompanyAdminAccount({
-        uid,
-        email,
-        displayName: form.companyName,
-        clerkOrganizationId: organization.id,
-        companyName: form.companyName,
-        registrationNumber: form.registrationNumber,
-        industry: form.industry,
-        description: form.description,
-        employees: form.employees,
-        founded: form.founded,
-        phone: form.phone,
-        website: form.website,
-        address: form.address,
-        city: form.city,
-        country: form.country,
-        fundingNeeds: form.fundingNeeds,
-        fundingAmount: form.fundingAmount,
-      });
-      setSubmitted(true);
-    } finally {
-      setSubmitting(false);
     }
+    await registerAccount("company", {
+      clerkOrganizationId: orgId.current,
+      companyName, registrationNumber, industry, acceptTerms: true,
+    });
   };
-
-  if (submitted) {
-    return <RegistrationSuccessScreen name={form.companyName} role="Company Admin" href="/company" />;
-  }
 
   return (
-    <div className="min-h-screen bg-white" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-      {/* Nav */}
-      <div className="border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-        <a
-          href="/register"
-          className="text-[10px] uppercase tracking-[0.22em] text-slate-400 hover:text-slate-700 flex items-center gap-2 transition-colors"
-        >
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-          </svg>
-          Back
-        </a>
-        <p className="text-[10px] uppercase tracking-[0.22em] text-slate-400">Company Registration</p>
+    <RegisterFrame role="company" eyebrow="Company account" title={<>Set up your <em>company workspace.</em></>} intro="Three details create your workspace and make you its admin. Contact details, funding needs and the rest can wait." submitLabel="Create my workspace" onSubmit={submit}>
+      <Field label="Company name" error={errors.companyName}><input className={INPUT} value={companyName} onChange={(e) => setCompanyName(e.target.value)} autoComplete="organization" autoFocus /></Field>
+      <div className="grid gap-7 sm:grid-cols-2">
+        <Field label="Registration number" error={errors.registrationNumber}><input className={INPUT} value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} /></Field>
+        <Field label="Industry" error={errors.industry}>
+          <select className={INPUT} value={industry} onChange={(e) => setIndustry(e.target.value)}>
+            <option value="">Choose one…</option>
+            {INDUSTRY_OPTIONS.map((i) => <option key={i} value={i}>{i}</option>)}
+          </select>
+        </Field>
       </div>
-
-      <div className="max-w-2xl mx-auto px-6 py-12">
-        {/* Step indicator */}
-        <div className="flex items-center gap-0 mb-12">
-          {STEPS.map((s, i) => (
-            <React.Fragment key={s}>
-              <div className="flex items-center gap-2">
-                <div
-                  className={`w-6 h-6 flex items-center justify-center text-[10px] border transition-colors ${
-                    i < step
-                      ? "bg-[#2c5aa0] border-[#2c5aa0] text-white"
-                      : i === step
-                      ? "border-[#2c5aa0] text-[#2c5aa0]"
-                      : "border-slate-200 text-slate-300"
-                  }`}
-                >
-                  {i < step ? (
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                  ) : (
-                    i + 1
-                  )}
-                </div>
-                <span
-                  className={`text-[10px] uppercase tracking-[0.14em] hidden sm:block ${
-                    i === step ? "text-slate-700" : "text-slate-300"
-                  }`}
-                >
-                  {s}
-                </span>
-              </div>
-              {i < STEPS.length - 1 && (
-                <div className={`flex-1 h-px mx-3 ${i < step ? "bg-[#2c5aa0]" : "bg-slate-200"}`} />
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-
-        {/* Step heading */}
-        <div className="mb-8">
-          <h2
-            className="text-slate-900 leading-tight tracking-[-0.02em]"
-            style={{ fontFamily: "'Cormorant', serif", fontSize: "clamp(1.8rem, 3vw, 2.4rem)", fontWeight: 300 }}
-          >
-            {STEPS[step]}
-          </h2>
-          <p className="text-[11px] uppercase tracking-[0.16em] text-slate-400 mt-1">
-            Step {step + 1} of {STEPS.length}
-          </p>
-        </div>
-
-        {/* Step 0 — Company details */}
-        {step === 0 && (
-          <div className="space-y-6">
-            <Field label="Company Name" error={errors.companyName}>
-              <input type="text" value={form.companyName} onChange={(e) => set("companyName", e.target.value)}
-                className={INPUT} placeholder="e.g. HealthPlus Ltd" />
-            </Field>
-            <Field label="Registration Number" error={errors.registrationNumber}>
-              <input type="text" value={form.registrationNumber} onChange={(e) => set("registrationNumber", e.target.value)}
-                className={INPUT} placeholder="e.g. KE-HC-12345" />
-            </Field>
-            <Field label="Industry" error={errors.industry}>
-              <select value={form.industry} onChange={(e) => set("industry", e.target.value)} className={INPUT}>
-                <option value="">Select industry…</option>
-                {INDUSTRY_OPTIONS.map((i) => <option key={i} value={i}>{i}</option>)}
-              </select>
-            </Field>
-            <div className="grid grid-cols-2 gap-5">
-              <Field label="Year Founded">
-                <input type="text" value={form.founded} onChange={(e) => set("founded", e.target.value)}
-                  className={INPUT} placeholder="e.g. 2018" />
-              </Field>
-              <Field label="Employees">
-                <select value={form.employees} onChange={(e) => set("employees", e.target.value)} className={INPUT}>
-                  <option value="">Select…</option>
-                  {["1–5", "6–15", "16–50", "51–200", "200+"].map((o) => (
-                    <option key={o} value={o}>{o}</option>
-                  ))}
-                </select>
-              </Field>
-            </div>
-            <Field label="Company Description" error={errors.description}>
-              <textarea rows={3} value={form.description} onChange={(e) => set("description", e.target.value)}
-                className={`${INPUT} resize-none`} placeholder="Briefly describe your company and services…" />
-            </Field>
-          </div>
-        )}
-
-        {/* Step 1 — Contact */}
-        {step === 1 && (
-          <div className="space-y-6">
-            <Field label="Phone Number" error={errors.phone}>
-              <input type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)}
-                className={INPUT} placeholder="+254 7XX XXX XXX" />
-            </Field>
-            <Field label="Website (optional)">
-              <input type="url" value={form.website} onChange={(e) => set("website", e.target.value)}
-                className={INPUT} placeholder="https://yourcompany.co.ke" />
-            </Field>
-            <Field label="Physical Address">
-              <input type="text" value={form.address} onChange={(e) => set("address", e.target.value)}
-                className={INPUT} placeholder="Street address" />
-            </Field>
-            <div className="grid grid-cols-2 gap-5">
-              <Field label="City" error={errors.city}>
-                <input type="text" value={form.city} onChange={(e) => set("city", e.target.value)}
-                  className={INPUT} placeholder="Nairobi" />
-              </Field>
-              <Field label="Country">
-                <input type="text" value={form.country} onChange={(e) => set("country", e.target.value)}
-                  className={INPUT} />
-              </Field>
-            </div>
-            <div className="pt-2 border-t border-slate-100">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mb-4">Funding (optional)</p>
-              <div className="grid grid-cols-2 gap-5">
-                <Field label="Funding Status">
-                  <select value={form.fundingNeeds} onChange={(e) => set("fundingNeeds", e.target.value)} className={INPUT}>
-                    <option value="">Select…</option>
-                    {["Seeking Funding", "Funded", "Not Seeking"].map((o) => (
-                      <option key={o} value={o}>{o}</option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Amount Sought (USD)">
-                  <input type="text" value={form.fundingAmount} onChange={(e) => set("fundingAmount", e.target.value)}
-                    className={INPUT} placeholder="e.g. 75000" />
-                </Field>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Step 2 — Auth */}
-        {step === 2 && (
-          <div className="space-y-0">
-            {/* Mini review */}
-            <div className="border border-slate-200 divide-y divide-slate-100 mb-2">
-              {[
-                ["Company", form.companyName],
-                ["Registration", form.registrationNumber],
-                ["Industry", form.industry],
-                ["City", form.city],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between px-4 py-2.5">
-                  <span className="text-[10px] uppercase tracking-[0.14em] text-slate-400">{label}</span>
-                  <span className="text-sm text-slate-600">{value || "—"}</span>
-                </div>
-              ))}
-            </div>
-            <AuthPanel
-              displayName={form.companyName}
-              onAuth={handleAuth}
-              submitting={submitting}
-              submitLabel="Create Company Workspace"
-              roleLabel="company workspace"
-            />
-          </div>
-        )}
-
-        {/* Navigation */}
-        {step < STEPS.length - 1 && (
-          <div className="flex items-center justify-between pt-8 border-t border-slate-200 mt-8">
-            {step > 0 ? (
-              <button
-                onClick={back}
-                className="text-[11px] uppercase tracking-[0.18em] text-slate-400 hover:text-slate-700 flex items-center gap-2 transition-colors"
-              >
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-                </svg>
-                Back
-              </button>
-            ) : (
-              <div />
-            )}
-            <button
-              onClick={next}
-              className="px-7 py-2.5 text-[11px] uppercase tracking-[0.18em] border border-[#2c5aa0] text-[#2c5aa0] hover:bg-[#2c5aa0] hover:text-white transition-all duration-300"
-            >
-              Continue
-            </button>
-          </div>
-        )}
-        {step > 0 && step === STEPS.length - 1 && (
-          <div className="pt-4">
-            <button
-              onClick={back}
-              className="text-[11px] uppercase tracking-[0.18em] text-slate-400 hover:text-slate-700 flex items-center gap-2 transition-colors"
-            >
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-              </svg>
-              Back
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+      <TermsCheckbox checked={agree} onChange={setAgree} error={errors.agree} />
+    </RegisterFrame>
   );
 }

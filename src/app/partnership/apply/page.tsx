@@ -1,17 +1,15 @@
 "use client";
 
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { submitForm } from "@/lib/api-client";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { db } from "../../../../firebseConfig";
-import { collection, addDoc } from "firebase/firestore";
 import { toast } from "sonner";
 
+import PageHero from "@/components/ds/PageHero";
 const applicationSchema = z.object({
   name: z.string().nonempty("Name is required"),
   email: z.string().email("Invalid email"),
@@ -41,7 +39,7 @@ export default function PartnershipApply() {
 
   const onSubmit = async (data: ApplicationData) => {
     try {
-      await addDoc(collection(db, "partnerApplications"), data);
+      await submitForm("partnerApplication", data);
       toast.success("Application submitted", {
         description: "Thank you for applying. We'll get back to you soon!",
       });
@@ -56,17 +54,8 @@ export default function PartnershipApply() {
 
   return (
     <div className="min-h-screen bg-slate-100 font-sans text-gray-800">
-      <Navbar />
       <main className="container mx-auto px-4 py-8 pt-32">
-        <section className="mb-12 text-center">
-          <h1 className="mb-4 text-4xl font-light text-indigo-900">
-            Apply to Become a Partner
-          </h1>
-          <p className="mx-auto mb-6 max-w-2xl text-lg text-gray-600">
-            Join the JM-Qafri partner program and collaborate with us to drive
-            impact, innovation, and sustainable solutions across industries.
-          </p>
-        </section>
+      <PageHero eyebrow="Partnership" title={<>Apply to become <em>a partner</em></>} seed={43} lede={"Join the JM-Qafri partner program and collaborate with us to drive impact, innovation, and sustainable solutions across industries."} />
 
         <section className="mb-12 rounded-lg bg-white p-6 shadow-sm">
           <h2 className="mb-4 text-xl font-light text-indigo-900">
@@ -185,7 +174,6 @@ export default function PartnershipApply() {
           </form>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

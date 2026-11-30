@@ -130,7 +130,7 @@ export default function YieldPoolManagement() {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-2xl font-light text-slate-900" style={{ fontFamily: "'Cormorant', serif" }}>
+          <h2 className="text-2xl font-light text-slate-900" style={{ fontFamily: "var(--font-serif)" }}>
             Yield Pool Management
           </h2>
           <p className="text-sm text-slate-500 mt-1">
@@ -139,7 +139,7 @@ export default function YieldPoolManagement() {
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2 bg-[#2c5aa0] text-white hover:bg-[#1e4280] flex items-center gap-2"
+          className="px-4 py-2 bg-[#1a3a73] text-white hover:bg-[#234b8f] flex items-center gap-2"
         >
           <Plus className="w-4 h-4" /> Create New Pool
         </button>
@@ -220,7 +220,7 @@ export default function YieldPoolManagement() {
                 </div>
                 <div className="h-1.5 bg-slate-100">
                   <div 
-                    className="h-full bg-[#2c5aa0] transition-all"
+                    className="h-full bg-[#1a3a73] transition-all"
                     style={{ width: `${(pool.distributedRewards / pool.totalRewards) * 100}%` }}
                   />
                 </div>
@@ -308,7 +308,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+              className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
             />
           </div>
           
@@ -318,7 +318,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
               rows={3}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+              className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
             />
           </div>
           
@@ -331,7 +331,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
                 required
                 value={formData.apy}
                 onChange={(e) => setFormData({ ...formData, apy: parseFloat(e.target.value) })}
-                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
               />
             </div>
             <div>
@@ -341,7 +341,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
                 required
                 value={formData.duration}
                 onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
-                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
               />
             </div>
           </div>
@@ -354,7 +354,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
                 required
                 value={formData.minStake}
                 onChange={(e) => setFormData({ ...formData, minStake: parseFloat(e.target.value) })}
-                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
               />
             </div>
             <div>
@@ -364,7 +364,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
                 required
                 value={formData.maxStake}
                 onChange={(e) => setFormData({ ...formData, maxStake: parseFloat(e.target.value) })}
-                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
               />
             </div>
           </div>
@@ -377,7 +377,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
                 required
                 value={formData.totalRewards}
                 onChange={(e) => setFormData({ ...formData, totalRewards: parseFloat(e.target.value) })}
-                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
               />
             </div>
           </div>
@@ -390,7 +390,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
                 required
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
               />
             </div>
             <div>
@@ -400,7 +400,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
                 required
                 value={formData.endDate}
                 onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#2c5aa0]"
+                className="w-full px-3 py-2 border border-slate-200 text-sm focus:outline-none focus:border-[#1a3a73]"
               />
             </div>
           </div>
@@ -408,7 +408,7 @@ function CreateEditPoolModal({ pool, onClose, onSave }: { pool?: YieldPool | nul
           <div className="flex gap-3 pt-4">
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-[#2c5aa0] text-white hover:bg-[#1e4280]"
+              className="flex-1 px-4 py-2 bg-[#1a3a73] text-white hover:bg-[#234b8f]"
             >
               {pool ? "Update Pool" : "Create Pool"}
             </button>

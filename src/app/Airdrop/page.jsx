@@ -1,21 +1,18 @@
+import PageHero from "@/components/ds/PageHero";
 import React from 'react';
 import Image from 'next/image';
 
-import Footer from '../../components/Footer';
 import AirdropForm from './components/AirdropForm'
-import Navbar from '../../components/Navbar'
 const Page = () => {
 
 
   return (
-    <div className='min-h-screen bg-gray-100'>
-      <Navbar scrollThreshold={50}/>
-      <div className='p-5 pt-40 text-black'>
+    <div className='min-h-screen bg-paper'>
+      <PageHero eyebrow="Airdrop" title={<>Airdrop <em>announcement</em></>} seed={83} lede="Interact with the JM QAFRI Network and earn rewards." />
+      <div className='container-x max-w-4xl py-14 text-ink'>
         <div className='flex justify-center items-center'>
           <Image src="/airdrop.jpg" alt="Airdrop" width="800" height="500"/>
         </div>
-        
-        <h1 className='text-center text-5xl font-extralight mb-8 my-5'>Airdrop Announcement</h1>
         
         {/* Airdrop Introduction */}
         <div className='mb-8 mt-5'>
@@ -97,7 +94,6 @@ const Page = () => {
         </div>
         
       </div>
-      <Footer />
     </div>
   );
 }

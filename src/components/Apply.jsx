@@ -1,9 +1,8 @@
 "use client";
 
+import { submitForm } from "@/lib/api-client";
 import { useState } from "react";
 //import { useRouter } from 'next/navigation';
-import { db } from "../../firebseConfig";
-import { collection, addDoc } from "firebase/firestore";
 import { toast } from "sonner";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
@@ -29,16 +28,14 @@ export default function Apply() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const col = collection(db, "tenderApplications");
     try {
-      await addDoc(col, {
+      await submitForm("tenderApplication", {
         name: application.name,
         email: application.email,
         company: application.company,
         category: application.category,
         location: application.location,
         message: application.message,
-        timestamp: new Date(),
       });
 
       toast("Application submitted successfully", {

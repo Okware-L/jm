@@ -1,8 +1,7 @@
 "use client"
 
+import { submitForm } from "@/lib/api-client";
 import { useState } from 'react';
-import { db } from '../../../../firebseConfig';
-import { collection, addDoc } from 'firebase/firestore';
 import { toast } from 'sonner';
 import { Input } from '../../../components/ui/input';
 import { Textarea } from '../../../components/ui/textarea';
@@ -31,9 +30,8 @@ export default function Page() {
     if (!validateForm()) {
       return;
     }
-    const col = collection(db, 'architectureApplications');
     try {
-      await addDoc(col, {
+      await submitForm("architectureApplication", {
         fullName: application.fullName,
         email: application.email,
         university: application.university,

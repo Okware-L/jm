@@ -23,7 +23,7 @@ export default function MarketMiniChart({
               className="w-full rounded-sm transition-all duration-300"
               style={{
                 height,
-                background: accent ? "var(--accent)" : "#0f172a",
+                background: accent ? "var(--accent)" : "#0a1630",
                 opacity: accent ? 0.82 : 0.74,
               }}
             />

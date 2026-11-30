@@ -1,5 +1,5 @@
 // lib/firebase/seed/generators/users.ts
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp } from 'firebase-admin/firestore';
 import { User, UserRole, ApprovalStatus } from '../../types';
 import { faker } from '@faker-js/faker';
 

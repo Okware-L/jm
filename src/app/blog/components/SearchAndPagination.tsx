@@ -1,104 +1,93 @@
 "use client";
 
-import React, { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import React, { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Clock, User, Calendar } from "lucide-react";
-import { BlogPostRecord } from "@/lib/blog-content";
+import { Arrow } from "@/components/ds/Button";
+import type { BlogPostRecord } from "@/lib/blog-content";
 
-interface SearchAndPaginationProps {
-  blogs: BlogPostRecord[];
-}
+const PER_PAGE = 6;
+const stripHtml = (html: string) => html.replace(/<[^>]+>/g, " ");
 
-const SearchAndPagination: React.FC<SearchAndPaginationProps> = ({ blogs }) => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const postsPerPage = 6;
+export default function SearchAndPagination({ blogs }: { blogs: BlogPostRecord[] }) {
+  const [term, setTerm] = useState("");
+  const [page, setPage] = useState(1);
 
-  const filteredBlogs = blogs.filter(
-    (blog) =>
-      blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      blog.content.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const filtered = useMemo(() => {
+    const needle = term.trim().toLowerCase();
+    if (!needle) return blogs;
+    return blogs.filter((b) => b.title.toLowerCase().includes(needle) || stripHtml(b.content).toLowerCase().includes(needle));
+  }, [blogs, term]);
 
-  const indexOfLastPost = currentPage * postsPerPage;
-  const indexOfFirstPost = indexOfLastPost - postsPerPage;
-  const currentPosts = filteredBlogs.slice(indexOfFirstPost, indexOfLastPost);
-
-  const paginate = (pageNumber: number) => setCurrentPage(pageNumber);
+  const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const current = Math.min(page, pages);
+  const visible = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
 
   return (
     <>
-      <Input
-        type="text"
-        placeholder="Search blogs..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        className="mb-8 h-12 max-w-xl rounded-none border-slate-300 bg-white shadow-none"
-      />
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {currentPosts.map((blog) => (
-          <Card
-            key={blog.id}
-            className="rounded-none border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent)] hover:shadow-none"
-          >
-            <CardHeader className="space-y-4 border-b border-slate-100">
-              <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-slate-500">
-                {blog.category}
-              </p>
-              <CardTitle className="font-serif text-2xl font-light tracking-[-0.02em]">
-                {blog.title}
-              </CardTitle>
-
-              <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500">
-                <span className="flex items-center">
-                  <User size={16} className="mr-1" /> {blog.author}
-                </span>
-                <span className="flex items-center">
-                  <Calendar size={16} className="mr-1" /> {blog.date}
-                </span>
-                <span className="flex items-center">
-                  <Clock size={16} className="mr-1" /> {blog.readingTime} min
-                  read
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <Link href={`/blog/${blog.slug}`}>
-                <div
-                  className="line-clamp-4 pt-6 font-sans text-[14px] font-light leading-[1.8] text-slate-600"
-                  dangerouslySetInnerHTML={{
-                    __html: `${blog.excerpt}...`,
-                  }}
-                />
-
-                <Button variant="ghost" className="mt-4 px-0 font-sans text-[11px] uppercase tracking-[0.18em] text-[var(--accent)] hover:bg-transparent hover:text-slate-900">
-                  Read More
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+        <div className="w-full max-w-md">
+          <label htmlFor="blog-search" className="eyebrow mb-3 block text-slate-500">Search the journal</label>
+          <input
+            id="blog-search"
+            type="search"
+            placeholder="Search titles and text…"
+            value={term}
+            onChange={(e) => { setTerm(e.target.value); setPage(1); }}
+            className="w-full border-0 border-b border-slate-300 bg-transparent py-3 text-[15px] outline-none transition-colors focus:border-brand"
+          />
+        </div>
+        <p className="text-sm text-slate-500">{filtered.length} {filtered.length === 1 ? "article" : "articles"}</p>
       </div>
-      <div className="mt-8 flex justify-center">
-        {Array.from(
-          { length: Math.ceil(filteredBlogs.length / postsPerPage) },
-          (_, i) => (
-            <Button
+
+      {visible.length === 0 ? (
+        <p className="border border-dashed border-slate-300 p-12 text-center text-slate-500">No articles match your search.</p>
+      ) : (
+        <ul className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+          {visible.map((blog) => (
+            <li key={blog.id}>
+              <Link href={`/blog/${blog.slug}`} className="group block">
+                <div className="relative aspect-[3/2] overflow-hidden bg-ink">
+                  {blog.coverImage ? (
+                    <Image
+                      src={blog.coverImage}
+                      alt={blog.coverAlt ?? ""}
+                      fill
+                      sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="grid h-full place-items-center">
+                      <span className="display text-5xl text-paper/20">JM</span>
+                    </div>
+                  )}
+                </div>
+                <p className="eyebrow mt-5 text-brass">{blog.category} · {blog.readingTime} min read</p>
+                <h3 className="display mt-3 text-[1.55rem] leading-[1.15] text-ink transition-colors group-hover:text-brand">{blog.title}</h3>
+                <p className="mt-3 line-clamp-3 text-[14px] leading-[1.75] text-slate-500">{stripHtml(blog.excerpt)}</p>
+                <span className="mt-4 inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.16em] text-brand">
+                  Read <Arrow />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {pages > 1 && (
+        <nav aria-label="Pagination" className="mt-16 flex justify-center gap-2">
+          {Array.from({ length: pages }, (_, i) => (
+            <button
               key={i}
-              onClick={() => paginate(i + 1)}
-              variant={currentPage === i + 1 ? "default" : "ghost"}
-              className="mx-1"
+              onClick={() => setPage(i + 1)}
+              aria-current={current === i + 1 ? "page" : undefined}
+              className={`h-10 w-10 text-sm transition-colors ${current === i + 1 ? "bg-ink text-paper" : "border border-slate-300 text-slate-600 hover:border-ink"}`}
             >
               {i + 1}
-            </Button>
-          ),
-        )}
-      </div>
+            </button>
+          ))}
+        </nav>
+      )}
     </>
   );
-};
-
-export default SearchAndPagination;
+}

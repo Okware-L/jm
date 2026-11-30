@@ -1,16 +1,18 @@
-import { Cormorant, DM_Sans } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 
-export const cormorant = Cormorant({
+/** Display: an editorial serif with optical sizing, which holds up at light weights. */
+export const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["300", "400", "600"],
+  weight: ["300", "400", "500"],
   style: ["normal", "italic"],
-  variable: "--font-serif",
+  variable: "--font-newsreader",
   display: "swap",
 });
 
-export const dmSans = DM_Sans({
+/** Text and UI. */
+export const inter = Inter({
   subsets: ["latin"],
-  weight: ["200", "300", "400"],
-  variable: "--font-sans",
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-inter",
   display: "swap",
 });

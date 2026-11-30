@@ -17,17 +17,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
-import { db } from "../../../../firebseConfig";
-import {
-  collection,
-  addDoc,
-  getDocs,
-  doc,
-  updateDoc,
-  deleteDoc,
-  DocumentData,
-  QueryDocumentSnapshot,
-} from "firebase/firestore";
+import { adminData } from "@/lib/api-client";
 import RichTextEditor from "./RichTextEditor";
 import { BlogPostRecord, mergeBlogPosts } from "@/lib/blog-content";
 
@@ -75,16 +65,8 @@ const BlogPublishing: React.FC = () => {
   }, []);
 
   const fetchBlogs = async () => {
-    const blogsCollection = collection(db, "blogs");
-    const blogSnapshot = await getDocs(blogsCollection);
-    const blogList = blogSnapshot.docs.map(
-      (doc: QueryDocumentSnapshot<DocumentData>) => ({
-        id: doc.id,
-        title: doc.data().title,
-        content: doc.data().content,
-        slug: doc.data().slug,
-      }),
-    );
+    const stored = await adminData.list<{ id: string; title: string; content: string; slug: string }>("blogs");
+    const blogList = stored.map(({ id, title, content, slug }) => ({ id, title, content, slug }));
     setBlogs(
       mergeBlogPosts(
         blogList.map((blog) => ({
@@ -110,12 +92,9 @@ const BlogPublishing: React.FC = () => {
 
     try {
       if (editingBlog) {
-        await updateDoc(
-          doc(db, "blogs", editingBlog.id),
-          blogData as DocumentData,
-        );
+        await adminData.update("blogs", editingBlog.id, blogData);
       } else {
-        await addDoc(collection(db, "blogs"), blogData as DocumentData);
+        await adminData.create("blogs", blogData);
       }
       form.reset();
       setEditorContent("");
@@ -145,7 +124,7 @@ const BlogPublishing: React.FC = () => {
     }
 
     try {
-      await deleteDoc(doc(db, "blogs", id));
+      await adminData.remove("blogs", id);
       fetchBlogs();
     } catch (error) {
       console.error("Error deleting blog:", error);

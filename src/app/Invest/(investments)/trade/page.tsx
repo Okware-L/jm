@@ -1,5 +1,6 @@
 "use client";
 
+import PageHero from "@/components/ds/PageHero";
 import React from "react";
 import {
   Card,
@@ -20,8 +21,6 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import TraderDueDiligenceForm from "./components/TraderDueDiligenceForm";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 
 const growthData = [
   { year: "2019", value: 100 },
@@ -34,14 +33,8 @@ const growthData = [
 const TradeCenterPage: React.FC = () => {
   return (
     <>
-      <Navbar />
-      <div className="container mx-auto p-6 pt-32">
-        <h1 className="mb-2 text-5xl font-semibold text-indigo-900">
-          JM-Qafri Methuselah
-        </h1>
-        <p className="mb-8 text-xl text-gray-600">
-          Bridging Centuries of Trade with Cutting-Edge Innovation
-        </p>
+      <PageHero eyebrow="Invest · Trade" title={<>JM-Qafri <em>Methuselah</em></>} seed={103} lede="Bridging centuries of trade with cutting-edge innovation." />
+      <div className="container mx-auto p-6 pt-12">
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <Card>
@@ -155,7 +148,6 @@ const TradeCenterPage: React.FC = () => {
           </div>
         </section>
       </div>
-      <Footer />
     </>
   );
 };

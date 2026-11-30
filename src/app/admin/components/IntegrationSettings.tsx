@@ -1,15 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import {
-  getFirestore,
-  collection,
-  onSnapshot,
-  doc,
-  setDoc,
-  updateDoc,
-  Timestamp,
-} from "firebase/firestore";
+import React, { useCallback, useEffect, useState } from "react";
+import { adminData } from "@/lib/api-client";
 
 type ConnStatus = "connected" | "disconnected" | "error" | "testing";
 
@@ -22,7 +14,7 @@ interface Integration {
   status: ConnStatus;
   apiKey?: string;
   apiEndpoint?: string;
-  lastSync?: Timestamp | null;
+  lastSync?: string | null;
   recordsSynced?: number;
   features?: string[];
   comingSoon?: string[];
@@ -87,7 +79,6 @@ const INTEGRATION_DEFAULTS: Omit<Integration, "id" | "status" | "lastSync">[] = 
 ];
 
 export default function IntegrationSettings() {
-  const db = getFirestore();
   const [integrations, setIntegrations] = useState<Integration[]>([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -96,12 +87,12 @@ export default function IntegrationSettings() {
   const [testingId, setTestingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Seed defaults if empty
-  useEffect(() => {
-    const unsub = onSnapshot(collection(db, "integrations"), async (snap) => {
-      if (snap.empty) {
+  const load = useCallback(async () => {
+    try {
+      let items = await adminData.list<Integration>("integrations");
+      if (items.length === 0) {
         for (const d of INTEGRATION_DEFAULTS) {
-          await setDoc(doc(db, "integrations", d.name.toLowerCase()), {
+          await adminData.update("integrations", d.name.toLowerCase(), {
             ...d,
             status: "disconnected",
             lastSync: null,
@@ -109,31 +100,41 @@ export default function IntegrationSettings() {
             apiKey: "",
           });
         }
+        items = await adminData.list<Integration>("integrations");
       }
-      setIntegrations(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Integration)));
+      setIntegrations(items);
+    } catch (error) {
+      console.error("Failed to load integrations", error);
+    } finally {
       setLoading(false);
-    });
-    return () => unsub();
-  }, [db]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const toggleConnection = async (integration: Integration) => {
     const newStatus: ConnStatus =
       integration.status === "connected" ? "disconnected" : "connected";
-    await updateDoc(doc(db, "integrations", integration.id), {
+    await adminData.update("integrations", integration.id, {
       status: newStatus,
-      ...(newStatus === "connected" ? { lastSync: Timestamp.now() } : {}),
+      ...(newStatus === "connected" ? { lastSync: new Date().toISOString() } : {}),
     });
+    await load();
   };
 
   const handleTestConnection = async (id: string) => {
     setTestingId(id);
-    await updateDoc(doc(db, "integrations", id), { status: "testing" });
-    // Simulate test
+    await adminData.update("integrations", id, { status: "testing" });
+    await load();
+    // NOTE: simulated test. Replace with a real provider health check before relying on this status.
     setTimeout(async () => {
-      await updateDoc(doc(db, "integrations", id), {
+      await adminData.update("integrations", id, {
         status: "connected",
-        lastSync: Timestamp.now(),
+        lastSync: new Date().toISOString(),
       });
+      await load();
       setTestingId(null);
     }, 2000);
   };
@@ -142,7 +143,8 @@ export default function IntegrationSettings() {
     if (!editKey) return;
     setSaving(true);
     try {
-      await updateDoc(doc(db, "integrations", editKey.id), { apiKey: keyInput });
+      await adminData.update("integrations", editKey.id, { apiKey: keyInput });
+      await load();
       setEditKey(null);
       setKeyInput("");
     } finally {
@@ -151,12 +153,13 @@ export default function IntegrationSettings() {
   };
 
   const handleSaveNotes = async (id: string, notes: string) => {
-    await updateDoc(doc(db, "integrations", id), { notes });
+    await adminData.update("integrations", id, { notes });
+    await load();
   };
 
-  const formatDate = (ts: Timestamp | null | undefined) => {
+  const formatDate = (ts: string | null | undefined) => {
     if (!ts) return "Never";
-    return ts.toDate().toLocaleString("en-KE", {
+    return new Date(ts).toLocaleString("en-KE", {
       day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit",
     });
   };
@@ -181,7 +184,7 @@ export default function IntegrationSettings() {
           Integration Settings
           <span className="inline-block ml-3 h-px w-12 bg-slate-200 align-middle" />
         </p>
-        <h2 className="font-['Cormorant'] font-light text-3xl text-slate-900 tracking-tight">
+        <h2 className="font-serif font-light text-3xl text-slate-900 tracking-tight">
           Third-Party Integrations
         </h2>
       </div>
@@ -189,15 +192,15 @@ export default function IntegrationSettings() {
       {/* Status strip */}
       <div className="grid grid-cols-3 gap-px bg-slate-200 border border-slate-200">
         <div className="bg-white px-5 py-4">
-          <p className="text-2xl font-['Cormorant'] font-light text-[#2c5aa0]">{connected}</p>
+          <p className="text-2xl font-serif font-light text-[#1a3a73]">{connected}</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5">Connected</p>
         </div>
         <div className="bg-white px-5 py-4">
-          <p className="text-2xl font-['Cormorant'] font-light text-slate-400">{integrations.length - connected}</p>
+          <p className="text-2xl font-serif font-light text-slate-400">{integrations.length - connected}</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5">Available</p>
         </div>
         <div className="bg-white px-5 py-4">
-          <p className="text-2xl font-['Cormorant'] font-light text-slate-700">{integrations.length}</p>
+          <p className="text-2xl font-serif font-light text-slate-700">{integrations.length}</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5">Total</p>
         </div>
       </div>
@@ -212,7 +215,7 @@ export default function IntegrationSettings() {
                 <span className="text-2xl">{integration.icon}</span>
                 <div>
                   <div className="flex items-center gap-3">
-                    <p className="font-['Cormorant'] text-xl font-light text-slate-900">{integration.name}</p>
+                    <p className="font-serif text-xl font-light text-slate-900">{integration.name}</p>
                     <span className={`text-[10px] uppercase tracking-[0.12em] px-2 py-0.5 border ${
                       integration.status === "connected" ? "border-emerald-300 text-emerald-700 bg-emerald-50"
                       : integration.status === "testing" ? "border-amber-300 text-amber-600 bg-amber-50"
@@ -230,7 +233,7 @@ export default function IntegrationSettings() {
                   <button
                     onClick={() => handleTestConnection(integration.id)}
                     disabled={testingId === integration.id}
-                    className="text-[11px] uppercase tracking-[0.14em] text-slate-500 hover:text-[#2c5aa0] transition-colors disabled:opacity-40"
+                    className="text-[11px] uppercase tracking-[0.14em] text-slate-500 hover:text-[#1a3a73] transition-colors disabled:opacity-40"
                   >
                     Test
                   </button>
@@ -240,7 +243,7 @@ export default function IntegrationSettings() {
                   className={`px-4 py-1.5 text-[11px] uppercase tracking-[0.16em] border transition-all duration-300 ${
                     integration.status === "connected"
                       ? "border-red-200 text-red-500 hover:bg-red-50"
-                      : "border-[#2c5aa0] text-[#2c5aa0] hover:bg-[#2c5aa0] hover:text-white"
+                      : "border-[#1a3a73] text-[#1a3a73] hover:bg-[#1a3a73] hover:text-white"
                   }`}
                 >
                   {integration.status === "connected" ? "Disconnect" : "Connect"}
@@ -324,7 +327,7 @@ export default function IntegrationSettings() {
                         </p>
                         <button
                           onClick={() => { setEditKey({ id: integration.id, key: integration.apiKey || "" }); setKeyInput(integration.apiKey || ""); }}
-                          className="px-3 py-1 text-[10px] uppercase tracking-[0.14em] border border-slate-200 text-slate-500 hover:border-[#2c5aa0] hover:text-[#2c5aa0] transition-all"
+                          className="px-3 py-1 text-[10px] uppercase tracking-[0.14em] border border-slate-200 text-slate-500 hover:border-[#1a3a73] hover:text-[#1a3a73] transition-all"
                         >
                           Edit
                         </button>
@@ -340,7 +343,7 @@ export default function IntegrationSettings() {
                     defaultValue={integration.notes || ""}
                     rows={2}
                     onBlur={(e) => handleSaveNotes(integration.id, e.target.value)}
-                    className="w-full border-b border-slate-200 focus:border-[#2c5aa0] bg-transparent text-sm text-slate-600 py-1 outline-none resize-none transition-colors duration-300"
+                    className="w-full border-b border-slate-200 focus:border-[#1a3a73] bg-transparent text-sm text-slate-600 py-1 outline-none resize-none transition-colors duration-300"
                     placeholder="Internal notes about this integration…"
                   />
                 </div>
@@ -355,7 +358,7 @@ export default function IntegrationSettings() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm">
           <div className="bg-white border border-slate-200 w-full max-w-md mx-4">
             <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="font-['Cormorant'] font-light text-xl text-slate-900">Update API Key</h3>
+              <h3 className="font-serif font-light text-xl text-slate-900">Update API Key</h3>
               <button onClick={() => setEditKey(null)} className="text-slate-400 hover:text-slate-700">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -368,7 +371,7 @@ export default function IntegrationSettings() {
                 type="text"
                 value={keyInput}
                 onChange={(e) => setKeyInput(e.target.value)}
-                className="w-full border-b border-slate-200 focus:border-[#2c5aa0] bg-transparent text-sm text-slate-700 font-mono pb-2 outline-none transition-colors duration-300"
+                className="w-full border-b border-slate-200 focus:border-[#1a3a73] bg-transparent text-sm text-slate-700 font-mono pb-2 outline-none transition-colors duration-300"
                 placeholder="Paste API key here…"
               />
               <p className="text-[10px] text-slate-400 mt-3">
@@ -382,7 +385,7 @@ export default function IntegrationSettings() {
               <button
                 onClick={handleSaveKey}
                 disabled={saving}
-                className="px-5 py-2 text-[11px] uppercase tracking-[0.18em] border border-[#2c5aa0] text-[#2c5aa0] hover:bg-[#2c5aa0] hover:text-white transition-all duration-300 disabled:opacity-40"
+                className="px-5 py-2 text-[11px] uppercase tracking-[0.18em] border border-[#1a3a73] text-[#1a3a73] hover:bg-[#1a3a73] hover:text-white transition-all duration-300 disabled:opacity-40"
               >
                 {saving ? "Saving…" : "Save Key"}
               </button>

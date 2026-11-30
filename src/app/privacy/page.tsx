@@ -1,6 +1,6 @@
-import Footer from "@/components/Footer";
 import Link from "next/link";
 
+import PageHero from "@/components/ds/PageHero";
 const PRIVACY_SECTIONS = [
   {
     title: "Information We Collect",
@@ -27,18 +27,7 @@ const PRIVACY_SECTIONS = [
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-teal-50 text-slate-900">
-      <section className="border-b border-slate-200 px-6 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(48px,7vw,88px)]">
-        <p className="mb-4 font-sans text-[11px] uppercase tracking-[0.24em] text-slate-500">
-          Legal
-        </p>
-        <h1 className="font-serif text-[clamp(2.8rem,7vw,6rem)] font-light tracking-[-0.04em] leading-[1.02]">
-          Privacy <em style={{ color: "var(--accent)" }}>Policy</em>
-        </h1>
-        <p className="mt-6 max-w-3xl font-sans text-[clamp(14px,1.4vw,17px)] font-light leading-[1.9] text-slate-600">
-          This page outlines, at a high level, how JM-Qafri handles personal information
-          collected through the website and platform experience.
-        </p>
-      </section>
+      <PageHero eyebrow="Legal" title={<>Privacy <em>policy</em></>} seed={47} lede={"This page outlines, at a high level, how JM-Qafri handles personal information collected through the website and platform experience."} />
 
       <section className="border-b border-slate-200 px-6 md:px-[var(--pad-x)] py-[var(--section-y)]">
         <div className="grid gap-6">
@@ -63,7 +52,6 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <Footer />
     </div>
   );
 }

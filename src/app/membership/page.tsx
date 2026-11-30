@@ -1,12 +1,12 @@
 "use client"
 
 import React, { useRef, useEffect } from "react";
-import Footer from "@/components/Footer";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link  from "next/link";
 import { Check } from "lucide-react";
 
+import PageHero from "@/components/ds/PageHero";
 gsap.registerPlugin(ScrollTrigger);
 
 const MEMBERSHIP_TIERS = [
@@ -111,14 +111,7 @@ export default function MembershipPage() {
   return (
     <div className="min-h-screen" ref={sectionRef}>
       {/* Compact Hero */}
-      <section className="px-6 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(48px,7vw,88px)] border-b border-slate-200">
-        <h1 className="membership-hero-title font-serif text-[clamp(2.8rem,7vw,6rem)] font-light tracking-[-0.04em] leading-[1.05] mb-6">
-          Membership <em className="italic" style={{ color: "var(--accent)" }}>Tiers</em>
-        </h1>
-        <p className="membership-hero-desc font-sans text-[clamp(15px,1.6vw,19px)] font-light leading-[1.8] text-slate-600 max-w-2xl">
-          Join a community of discerning investors committed to building generational wealth with purpose.
-        </p>
-      </section>
+      <PageHero eyebrow="Membership" title={<>Membership <em>tiers</em></>} seed={31} lede={"Join a community of discerning investors committed to building generational wealth with purpose."} titleClass="membership-hero-title" />
 
       {/* Why Join */}
       <section className="border-t border-slate-200 px-6 md:px-[var(--pad-x)] py-[var(--section-y)] bg-slate-50">
@@ -264,7 +257,7 @@ export default function MembershipPage() {
       </section>
 
       {/* CTA */}
-      <section className="border-t border-[#2c5aa0]/30 px-6 md:px-[var(--pad-x)] py-[var(--section-y)] text-center" style={{ backgroundColor: "#2c5aa0" }}>
+      <section className="border-t border-[#1a3a73]/30 px-6 md:px-[var(--pad-x)] py-[var(--section-y)] text-center" style={{ backgroundColor: "#1a3a73" }}>
         <div className="max-w-3xl mx-auto">
           <h2 className="font-serif text-[clamp(2.6rem,7vw,6.5rem)] font-light tracking-[-0.05em] leading-[0.9] text-white mb-6">
             Ready to <em className="text-white">Begin?</em>
@@ -283,7 +276,6 @@ export default function MembershipPage() {
         </div>
       </section>
 
-      <Footer />
     </div>
   );
 }

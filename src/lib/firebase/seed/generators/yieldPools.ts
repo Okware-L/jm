@@ -1,5 +1,5 @@
 // lib/firebase/seed/generators/yieldPools.ts
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp } from 'firebase-admin/firestore';
 import { YieldPool, StakeRecord } from '../../types';
 import { faker } from '@faker-js/faker';
 

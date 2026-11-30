@@ -1,12 +1,13 @@
+import PageHero from "@/components/ds/PageHero";
 import React from 'react'
-import Footer from "../../components/Footer"
 import Link from 'next/link'
 
 const page = () => {
   return (
-    <div className='bg-gray-100 min-h-screen'>
-        <div className='font-light text-black p-5 sm:px-20'>
-            <h1 className='text-center py-5 pt-20'>Legal Disclaimer: JM-Qafri Methuselah Ltd Web3 Investment Site</h1>
+    <>
+    <PageHero eyebrow="Legal" title={<>Legal <em>disclaimer</em></>} seed={71} lede="JM-Qafri Methuselah Ltd Web3 Investment Site." />
+    <div className='bg-paper min-h-screen'>
+        <div className='container-x max-w-4xl py-14 text-[15px] leading-[1.85] text-slate-700 [&_span]:mt-8 [&_span]:block [&_span]:font-medium [&_span]:text-ink'>
 
 <p>Welcome to the Web3 Investment Site operated by JM-Qafri Methuselah Ltd (referred to as &#34;JM-Qafri Methuselah,&#34; &#34;we,&#34; &#34;us,&#34; or &#34;our&#34;). By accessing or using our website jmqafri.com, you acknowledge that you have read, understood, and agree to be bound by the terms and conditions set forth in this legal disclaimer. Please read this Disclaimer carefully before using the Site.</p>
 
@@ -50,8 +51,8 @@ const page = () => {
 <p>By using the Site, you acknowledge that you have read, understood, and agree to be bound by this Disclaimer. If you do not agree to this Disclaimer, you must not use the Site.</p>
             </div>
         </div>
-        <Footer/>
     </div>
+    </>
   )
 }
 

@@ -1,6 +1,5 @@
+import { adminData } from "@/lib/api-client";
 import { useEffect, useState } from "react";
-import { db } from "../../../../firebseConfig";
-import { collection, getDocs, updateDoc, doc } from "firebase/firestore";
 
 interface Application {
   id: string;
@@ -17,13 +16,7 @@ const PartnerApplications = () => {
 
   useEffect(() => {
     const fetchApplications = async () => {
-      const querySnapshot = await getDocs(
-        collection(db, "partnerApplications"),
-      );
-      const apps = querySnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Application[];
+      const apps = await adminData.list<Application>("partnerApplications");
       setApplications(apps);
     };
 
@@ -31,8 +24,7 @@ const PartnerApplications = () => {
   }, []);
 
   const updateStatus = async (id: string, status: Application["status"]) => {
-    const applicationRef = doc(db, "partnerApplications", id);
-    await updateDoc(applicationRef, { status });
+    await adminData.update("partnerApplications", id, { status });
     setApplications((prev) =>
       prev.map((app) => (app.id === id ? { ...app, status } : app)),
     );

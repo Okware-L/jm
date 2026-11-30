@@ -1,5 +1,6 @@
 // components/DonorWall.tsx
 
+import { submitForm, readContent } from "@/lib/api-client";
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -12,15 +13,6 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-import { db } from "../../../firebseConfig";
-import {
-  addDoc,
-  collection,
-  getDocs,
-  query,
-  orderBy,
-  limit,
-} from "firebase/firestore";
 
 interface Donor {
   name: string;
@@ -52,9 +44,8 @@ const TestimonialForm: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      await addDoc(collection(db, "testimonials"), {
+      await submitForm("testimonial", {
         text: testimonial,
-        createdAt: new Date(),
       });
       setTestimonial("");
       alert("Thank you for your testimonial!");
@@ -94,17 +85,11 @@ const DonorWall: React.FC<DonorWallProps> = ({
   useEffect(() => {
     const fetchTestimonials = async () => {
       try {
-        const q = query(
-          collection(db, "testimonials"),
-          orderBy("createdAt", "desc"),
-          limit(3),
-        );
-        const querySnapshot = await getDocs(q);
-        const fetchedTestimonials = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-          createdAt: doc.data().createdAt.toDate(),
-        })) as Testimonial[];
+        const items = await readContent<Record<string, unknown>>("testimonials", { limit: "3" });
+        const fetchedTestimonials = items.map((item) => ({
+          ...item,
+          createdAt: new Date(String(item.createdAt ?? item.timestamp ?? Date.now())),
+        })) as unknown as Testimonial[];
         setTestimonials(fetchedTestimonials);
       } catch (error) {
         console.error("Error fetching testimonials:", error);

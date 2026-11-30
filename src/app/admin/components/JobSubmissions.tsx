@@ -1,18 +1,8 @@
 "use client";
 
 // components/JobSubmissions.tsx
+import { adminData } from "@/lib/api-client";
 import React, { useEffect, useState } from "react";
-import { db } from "../../../../firebseConfig";
-import {
-  collection,
-  getDocs,
-  deleteDoc,
-  doc,
-  query,
-  orderBy,
-  limit,
-} from "firebase/firestore";
-import { Timestamp } from "firebase/firestore";
 
 interface JobSubmission {
   id: string;
@@ -21,7 +11,7 @@ interface JobSubmission {
   experience: string;
   jobTitle: string;
   resume: string;
-  timestamp: Timestamp;
+  timestamp: string;
 }
 
 const JobSubmissions: React.FC = () => {
@@ -30,18 +20,10 @@ const JobSubmissions: React.FC = () => {
 
   const fetchSubmissions = async () => {
     try {
-      const q = query(
-        collection(db, "jobApplications"),
-        orderBy("timestamp", "desc"),
-        limit(100),
-      );
-      const querySnapshot = await getDocs(q);
-      const submissionsData: JobSubmission[] = querySnapshot.docs.map(
-        (doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }),
-      ) as JobSubmission[];
+      const all = await adminData.list<JobSubmission>("jobApplications");
+      const submissionsData = all
+        .sort((x, y) => String(y.timestamp ?? "").localeCompare(String(x.timestamp ?? "")))
+        .slice(0, 100);
       setSubmissions(submissionsData);
     } catch (error) {
       console.error("Error fetching job submissions: ", error);
@@ -56,7 +38,7 @@ const JobSubmissions: React.FC = () => {
 
   const handleDelete = async (id: string) => {
     try {
-      await deleteDoc(doc(db, "jobApplications", id));
+      await adminData.remove("jobApplications", id);
       setSubmissions((prevSubmissions) =>
         prevSubmissions.filter((submission) => submission.id !== id),
       );
@@ -118,7 +100,7 @@ const JobSubmissions: React.FC = () => {
                 </td>
                 <td className="whitespace-nowrap px-6 py-4">
                   {new Date(
-                    submission.timestamp.seconds * 1000,
+                    new Date(submission.timestamp).getTime(),
                   ).toLocaleString()}
                 </td>
                 <td className="whitespace-nowrap px-6 py-4">

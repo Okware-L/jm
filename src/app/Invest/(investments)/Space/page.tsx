@@ -1,11 +1,10 @@
 "use client";
 
+import PageHero from "@/components/ds/PageHero";
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Variants } from "framer-motion";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 
 const fadeIn: Variants = {
   initial: { opacity: 0, y: 20 },
@@ -17,18 +16,15 @@ const transition = { duration: 0.6 };
 const SpaceExplorationPage = () => {
   return (
     <div>
-      <Navbar />
-      <div className="min-h-screen bg-white p-8 pt-32">
-        <motion.header
-          className="mb-12 text-center"
+      <PageHero eyebrow="Invest · Space" title={<>Achieving balance in <em>space exploration</em></>} seed={97} />
+      <div className="min-h-screen bg-paper p-8 pt-12">
+        <motion.header className="mb-12 text-center"
           initial="initial"
           animate="animate"
           variants={fadeIn}
           transition={transition}
         >
-          <h1 className="mb-4 bg-slate-950 py-16 text-6xl font-extralight text-indigo-100">
-            Achieving Balance in Space Exploration
-          </h1>
+          
           <p className="py-8 text-lg font-light text-slate-700">
             As we venture deeper into the cosmos, it is crucial to strike a
             delicate balance between the pursuit of scientific knowledge and the
@@ -49,7 +45,7 @@ const SpaceExplorationPage = () => {
           </h2>
           <div className="space-y-6">
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Protecting Our Planet
               </h3>
               <p className="font-light text-slate-700">
@@ -59,7 +55,7 @@ const SpaceExplorationPage = () => {
               </p>
             </div>
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Sustainable Practices
               </h3>
               <p className="font-light text-slate-700">
@@ -69,7 +65,7 @@ const SpaceExplorationPage = () => {
               </p>
             </div>
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Inspiring Conservation
               </h3>
               <p className="font-light text-slate-700">
@@ -107,8 +103,8 @@ const SpaceExplorationPage = () => {
                   "Encourage children to express their ideas through art, writing, and multimedia projects that explore the interconnectedness of space exploration and environmental protection.",
               },
             ].map((program, index) => (
-              <div key={index} className="rounded-lg bg-indigo-100 p-4 shadow">
-                <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <div key={index} className="rounded-lg bg-paper-2 p-4 shadow">
+                <h3 className="mb-2 text-2xl font-normal text-brand">
                   {program.title}
                 </h3>
                 <p className="font-light text-slate-700">{program.content}</p>
@@ -128,7 +124,7 @@ const SpaceExplorationPage = () => {
           </h2>
           <div className="space-y-6">
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Eco-Friendly Structures
               </h3>
               <p className="font-light text-slate-700">
@@ -138,7 +134,7 @@ const SpaceExplorationPage = () => {
               </p>
             </div>
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Symbiotic Ecosystems
               </h3>
               <p className="font-light text-slate-700">
@@ -148,7 +144,7 @@ const SpaceExplorationPage = () => {
               </p>
             </div>
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Sustainable Exploration
               </h3>
               <p className="font-light text-slate-700">
@@ -194,9 +190,9 @@ const SpaceExplorationPage = () => {
             ].map((incentive, index) => (
               <div
                 key={index}
-                className="rounded-lg bg-indigo-100 p-4 text-center shadow"
+                className="rounded-lg bg-paper-2 p-4 text-center shadow"
               >
-                <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+                <h3 className="mb-2 text-2xl font-normal text-brand">
                   {incentive.title}
                 </h3>
                 <p className="font-light text-slate-700">{incentive.content}</p>
@@ -216,7 +212,7 @@ const SpaceExplorationPage = () => {
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Circular Economy
               </h3>
               <p className="font-light text-slate-700">
@@ -226,7 +222,7 @@ const SpaceExplorationPage = () => {
               </p>
             </div>
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Renewable Energy
               </h3>
               <p className="font-light text-slate-700">
@@ -236,7 +232,7 @@ const SpaceExplorationPage = () => {
               </p>
             </div>
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Public Engagement
               </h3>
               <p className="font-light text-slate-700">
@@ -246,7 +242,7 @@ const SpaceExplorationPage = () => {
               </p>
             </div>
             <div>
-              <h3 className="mb-2 text-2xl font-normal text-indigo-900">
+              <h3 className="mb-2 text-2xl font-normal text-brand">
                 Interdisciplinary Collaboration
               </h3>
               <p className="font-light text-slate-700">
@@ -280,7 +276,6 @@ const SpaceExplorationPage = () => {
           </Button>
         </motion.section>
       </div>
-      <Footer />
     </div>
   );
 };

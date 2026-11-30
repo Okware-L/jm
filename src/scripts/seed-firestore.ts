@@ -1,49 +1,21 @@
 // scripts/seed-firestore.ts
-import { initializeApp } from 'firebase/app';
-import { getFirestore, connectFirestoreEmulator, writeBatch, doc, setDoc, collection } from 'firebase/firestore';
-import { getAuth, connectAuthEmulator, createUserWithEmailAndPassword } from 'firebase/auth';
+// Dev-only: seeds the Firestore EMULATOR through the Admin SDK (bypasses rules).
+import { initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 
-// Emulator configuration
-const firebaseConfig = {
-  apiKey: "fake-api-key-for-emulator",
-  authDomain: "localhost",
-  projectId: "community-hub-dev",
-  storageBucket: "community-hub-dev.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abc123def456",
-};
+process.env.FIRESTORE_EMULATOR_HOST ??= 'localhost:8080';
+if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Refusing to seed without the emulator.');
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
-
-// Connect to emulators
-connectFirestoreEmulator(db, 'localhost', 8080);
-connectAuthEmulator(auth, 'http://localhost:9099');
+initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID ?? 'community-hub-dev' });
+const db = getFirestore();
 
 // Import seeder
-import { FirestoreSeeder } from '../lib/firebase/seed';
 
 async function clearEmulatorData() {
   console.log('🧹 Clearing existing emulator data...');
-  
-  // Get all collections
-  const collections = [
-    'users', 'companies', 'workerProfiles', 'clientProfiles', 
-    'fundingRecipients', 'yieldPools', 'documents', 'dueDiligenceCases',
-    'auditLogs', 'errorLogs', 'conversations', 'messages', 'transactions'
-  ];
-  
-  const batch = writeBatch(db);
-  
-  for (const collectionName of collections) {
-    const snapshot = await getDocs(collection(db, collectionName));
-    snapshot.docs.forEach(doc => {
-      batch.delete(doc.ref);
-    });
+  for (const collectionRef of await db.listCollections()) {
+    await db.recursiveDelete(collectionRef);
   }
-  
-  await batch.commit();
   console.log('✅ Emulator data cleared');
 }
 
@@ -58,6 +30,8 @@ async function seed() {
       await clearEmulatorData();
     }
     
+    // Dynamic import: the seeder reads the initialised Admin app at load time.
+    const { FirestoreSeeder } = await import('../lib/firebase/seed');
     const seeder = new FirestoreSeeder();
     const stats = await seeder.seedAll();
     
@@ -71,12 +45,6 @@ async function seed() {
     console.error('❌ Seed failed:', error);
     process.exit(1);
   }
-}
-
-// Helper function to get all documents from a collection
-async function getDocs(collectionRef: any) {
-  const { getDocs } = await import('firebase/firestore');
-  return getDocs(collectionRef);
 }
 
 seed();

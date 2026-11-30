@@ -10,8 +10,6 @@ import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 
 const schema = z.object({
   companyName: z.string().min(2, "Company name is required"),
@@ -49,7 +47,6 @@ export default function TraderDueDiligenceForm() {
 
   return (
     <>
-      <Navbar />
       <div className="mx-auto max-w-2xl rounded-lg bg-white p-6 pt-32 shadow-sm">
         <h2 className="mb-6 text-2xl font-semibold text-gray-800">
           Trader Due Diligence
@@ -285,7 +282,6 @@ export default function TraderDueDiligenceForm() {
           </Button>
         </form>
       </div>
-      <Footer />
     </>
   );
 }

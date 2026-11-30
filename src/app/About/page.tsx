@@ -2,10 +2,10 @@
 
 import React, { useRef, useEffect } from "react";
 //import  Link  from "next/link";
-import Footer from "@/components/Footer";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import PageHero from "@/components/ds/PageHero";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function AboutPage() {
@@ -49,11 +49,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen" ref={sectionRef}>
       {/* Compact Hero */}
-      <section className="bg-teal-50 px-6 md:px-[var(--pad-x)] pt-[calc(clamp(64px,8vh,72px)+clamp(48px,7vw,88px))] pb-[clamp(48px,7vw,88px)] border-b border-slate-200">
-        <h1 className="p-6 bg-slate-900 about-hero-title font-serif text-[clamp(2.8rem,7vw,6rem)] font-light tracking-[-0.04em] leading-[1.05] mb-6">
-          <p className="text-white">Who </p><em className="italic" style={{ color: "var(--accent)" }}>We </em><p className="text-white" >Are</p>
-        </h1>
-      </section>
+      <PageHero eyebrow="About us" title={<>Who <em>we</em> are</>} seed={3} titleClass="about-hero-title" />
 
       {/* Intro Paragraph */}
       <section className="border-t border-slate-200 px-6 md:px-[var(--pad-x)] py-[var(--section-y)] bg-slate-50">
@@ -153,7 +149,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <Footer />
     </div>
   );
 }

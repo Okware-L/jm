@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { type Timestamp } from "firebase/firestore";
 import type { UserProfile, UserRole } from "./auth";
 import {
   canAccessDocument,
@@ -9,21 +8,22 @@ import {
   resolveClientProfile,
   resolveWorkerProfile,
 } from "./domain-access";
-import { type FirestoreBundle, readPlatformBundle } from "./domain-service";
+import { apiFetch } from "./api-client";
 import {
+  type FirestoreBundle,
   type DocumentRecord,
   type DocumentRequestRecord,
   type DueDiligenceTaskRecord,
 } from "./platform";
-import { getWorkspaceMockData, type WorkspaceMockData } from "./mock-data";
+import type { WorkspaceView } from "./workspace-types";
 
 type WorkspaceRole = Exclude<UserRole, null>;
 
-function formatTimestamp(value?: Timestamp | null) {
+function formatTimestamp(value?: string | null) {
   if (!value) return "Not yet updated";
 
   try {
-    return value.toDate().toLocaleString("en-US", {
+    return new Date(value).toLocaleString("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -57,6 +57,9 @@ function currency(value: number) {
 }
 
 function hasWorkspaceData(role: WorkspaceRole, profile: UserProfile, bundle: FirestoreBundle) {
+  // The superadmin console is meaningful even on a brand-new, empty platform.
+  if (role === "superadmin") return true;
+
   if (
     bundle.companies.length === 0 &&
     bundle.companyMemberships.length === 0 &&
@@ -77,8 +80,6 @@ function hasWorkspaceData(role: WorkspaceRole, profile: UserProfile, bundle: Fir
   }
 
   switch (role) {
-    case "superadmin":
-      return true;
     case "company_admin":
       return Boolean(
         profile.companyId &&
@@ -101,7 +102,7 @@ function hasWorkspaceData(role: WorkspaceRole, profile: UserProfile, bundle: Fir
   }
 }
 
-function buildCompanyWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceMockData {
+function buildCompanyWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceView {
   const company = resolveActiveCompany(profile, bundle) || bundle.companies[0];
   const companyWorkers = bundle.workers.filter((worker) => worker.companyId === company?.id);
   const companyClients = bundle.clients.filter((client) => client.companyId === company?.id);
@@ -114,7 +115,7 @@ function buildCompanyWorkspace(profile: UserProfile, bundle: FirestoreBundle): W
   return {
     eyebrow: "Company Workspace",
     title: company?.name || profile.companyName || profile.displayName,
-    subtitle: "Live company data from Firestore across workers, clients, documents, diligence, and operating readiness.",
+    subtitle: "Live company data from your records across workers, clients, documents, diligence, and operating readiness.",
     stats: [
       { label: "Workers", value: String(companyWorkers.length), hint: "Company-scoped members" },
       { label: "Clients", value: String(companyClients.length), hint: "Assigned to this company" },
@@ -283,7 +284,7 @@ function buildCompanyWorkspace(profile: UserProfile, bundle: FirestoreBundle): W
   };
 }
 
-function buildClientWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceMockData {
+function buildClientWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceView {
   const client = resolveClientProfile(profile, bundle) || bundle.clients[0];
   const assignedWorker = bundle.workers.find((worker) => worker.id === client?.assignedWorkerId);
   const company = bundle.companies.find((item) => item.id === client?.companyId);
@@ -295,7 +296,7 @@ function buildClientWorkspace(profile: UserProfile, bundle: FirestoreBundle): Wo
   return {
     eyebrow: "Client Portal",
     title: client?.displayName || profile.displayName,
-    subtitle: "Live client account data from Firestore, including assignments, service needs, document progress, and onboarding state.",
+    subtitle: "Live client account data from your records, including assignments, service needs, document progress, and onboarding state.",
     stats: [
       { label: "Assigned Worker", value: assignedWorker?.displayName || "Unassigned", hint: assignedWorker?.title || "No worker assigned yet" },
       { label: "Documents", value: String(clientDocuments.length), hint: `${clientRequests.filter((request) => request.status === "open").length} requests open` },
@@ -315,7 +316,7 @@ function buildClientWorkspace(profile: UserProfile, bundle: FirestoreBundle): Wo
       },
       {
         title: "Action Summary",
-        description: "The dashboard uses real Firestore fields to make the portal feel specific to the signed-in client.",
+        description: "The dashboard uses your real record fields to make the portal feel specific to the signed-in client.",
         items: [
           `${clientDocuments.length} client documents are currently tracked in the register.`,
           `${clientRequests.length} document requests are linked to this client record.`,
@@ -411,7 +412,7 @@ function buildClientWorkspace(profile: UserProfile, bundle: FirestoreBundle): Wo
   };
 }
 
-function buildFundingWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceMockData {
+function buildFundingWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceView {
   const recipient =
     bundle.fundingRecipients.find((item) => item.userId === profile.uid) || bundle.fundingRecipients[0];
   const fundingDocuments = bundle.documents.filter((document) => canAccessDocument(profile, document, bundle));
@@ -422,7 +423,7 @@ function buildFundingWorkspace(profile: UserProfile, bundle: FirestoreBundle): W
   return {
     eyebrow: "Funding Workspace",
     title: recipient?.displayName || profile.displayName,
-    subtitle: "Live funding-recipient data from Firestore across staking, reporting, compliance, and supporting documents.",
+    subtitle: "Live funding-recipient data from your records across staking, reporting, compliance, and supporting documents.",
     stats: [
       { label: "Wallet", value: recipient?.walletAddress ? "Linked" : "Pending", hint: recipient?.walletAddress || "No wallet connected yet" },
       { label: "Staked", value: currency(recipient?.stakedAmount || 0), hint: "Recorded in fundingRecipients" },
@@ -528,7 +529,7 @@ function buildFundingWorkspace(profile: UserProfile, bundle: FirestoreBundle): W
   };
 }
 
-function buildWorkerWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceMockData {
+function buildWorkerWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceView {
   const worker = resolveWorkerProfile(profile, bundle) || bundle.workers[0];
   const assignedClients = bundle.clients.filter((client) => client.assignedWorkerId === worker?.id);
   const diligenceTasks = bundle.dueDiligenceTasks.filter((task) => task.ownerWorkerId === worker?.id);
@@ -544,7 +545,7 @@ function buildWorkerWorkspace(profile: UserProfile, bundle: FirestoreBundle): Wo
   return {
     eyebrow: "Worker Console",
     title: worker?.displayName || profile.displayName,
-    subtitle: "Live worker data from Firestore across assignments, document review, due diligence, and company-scoped workload.",
+    subtitle: "Live worker data from your records across assignments, document review, due diligence, and company-scoped workload.",
     stats: [
       { label: "Assigned Clients", value: String(assignedClients.length), hint: company?.name || "No company attached" },
       { label: "Open Tasks", value: String(diligenceTasks.filter((task) => task.status !== "complete").length), hint: `${diligenceTasks.filter((task) => task.status === "flagged").length} flagged` },
@@ -693,7 +694,7 @@ function buildWorkerWorkspace(profile: UserProfile, bundle: FirestoreBundle): Wo
   };
 }
 
-function buildSuperadminWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceMockData {
+function buildSuperadminWorkspace(profile: UserProfile, bundle: FirestoreBundle): WorkspaceView {
   const flaggedTasks = bundle.dueDiligenceTasks.filter((task) => task.status === "flagged");
   const pendingClients = bundle.clients.filter((client) => client.status === "pending");
   const reviewDocuments = bundle.documents.filter(
@@ -717,8 +718,8 @@ function buildSuperadminWorkspace(profile: UserProfile, bundle: FirestoreBundle)
     sections: [
       {
         title: "Platform Governance",
-        description: "This oversight view is now driven by the real Firestore collections and bootstrap schema metadata.",
-        badge: "Live Firestore",
+        description: "This oversight view is now driven by the real platform records and bootstrap schema metadata.",
+        badge: "Live",
         items: [
           `${bundle.companies.length} companies, ${bundle.workers.length} workers, and ${bundle.clients.length} clients are currently present.`,
           `${reviewDocuments.length} documents are in uploaded or in-review states.`,
@@ -822,11 +823,120 @@ function buildSuperadminWorkspace(profile: UserProfile, bundle: FirestoreBundle)
   };
 }
 
-function buildWorkspaceFromFirestore(
+const STAFF_WORKFLOW_ACTIONS = [
+  "Review Document", "Open Diligence Case", "Add Case Item", "Update Case", "Request Signatures", "Share Document",
+];
+
+/** Adds the document-workflow tables and role-appropriate actions to any workspace. */
+function withWorkflow(
+  role: WorkspaceRole,
+  profile: UserProfile,
+  bundle: FirestoreBundle,
+  workspace: WorkspaceView
+): WorkspaceView {
+  const newest = <T extends { createdAt?: string }>(items: T[]) =>
+    [...items].sort((a, b) => String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")));
+  const docTitle = (id: string) => bundle.documents.find((d) => d.id === id)?.title || "Document";
+  const tables = [...workspace.tables];
+
+  if (bundle.documentReviews.length > 0) {
+    tables.push({
+      title: "Document Reviews",
+      columns: ["Document", "Reviewer Role", "Outcome", "Notes", "Reviewed"],
+      rows: newest(bundle.documentReviews).slice(0, 25).map((r) => [
+        docTitle(r.documentId), labelize(r.reviewerRole), labelize(r.status), r.notes, formatTimestamp(r.createdAt),
+      ]),
+    });
+  }
+
+  if (bundle.dueDiligenceCases.length > 0) {
+    tables.push({
+      title: "Due Diligence Cases",
+      columns: ["Case", "Type", "Status", "Items Cleared", "Opened"],
+      rows: newest(bundle.dueDiligenceCases).map((c) => {
+        const items = bundle.dueDiligenceItems.filter((i) => i.caseId === c.id);
+        const cleared = items.filter((i) => ["approved", "waived"].includes(i.status)).length;
+        return [c.title, labelize(c.caseType), labelize(c.status), `${cleared} / ${items.length}`, formatTimestamp(c.createdAt)];
+      }),
+    });
+  }
+
+  if (bundle.dueDiligenceItems.length > 0) {
+    tables.push({
+      title: "Due Diligence Items",
+      columns: ["Item", "Case", "Priority", "Status"],
+      rows: bundle.dueDiligenceItems.map((i) => [
+        i.title,
+        bundle.dueDiligenceCases.find((c) => c.id === i.caseId)?.title || "Case",
+        labelize(i.priority),
+        labelize(i.status),
+      ]),
+    });
+  }
+
+  if (bundle.documentSignatures.length > 0) {
+    tables.push({
+      title: "Signature Routing (Documents)",
+      columns: ["Document", "Signer", "Order", "Status", "Signed", "Evidence"],
+      rows: [...bundle.documentSignatures]
+        .sort((a, b) => a.documentId.localeCompare(b.documentId) || a.signingOrder - b.signingOrder)
+        .map((sig) => [
+          docTitle(sig.documentId), sig.signerEmail, String(sig.signingOrder), labelize(sig.status),
+          sig.signedAt ? formatTimestamp(sig.signedAt) : "Not signed",
+          sig.signatureMethod === "wallet" && sig.walletAddress
+            ? `Wallet ${sig.walletAddress.slice(0, 6)}…${sig.walletAddress.slice(-4)}`
+            : sig.signatureMethod === "platform" ? "Verified account" : "—",
+        ]),
+    });
+  }
+
+  if ((role === "company_admin" || role === "superadmin") && bundle.auditLogs.length > 0) {
+    tables.push({
+      title: "Audit Trail (Compliance)",
+      columns: ["Action", "Entity", "Actor", "When"],
+      rows: newest(bundle.auditLogs).slice(0, 50).map((log) => [
+        log.action, `${labelize(log.entityType)} ${log.entityId.slice(0, 8)}`, log.actorUserId?.slice(0, 12) || "System", formatTimestamp(log.createdAt),
+      ]),
+    });
+  }
+
+  const awaitingMe = bundle.documentSignatures.some(
+    (sig) =>
+      ["sent", "viewed"].includes(sig.status) &&
+      (sig.signerUserId === profile.uid || sig.signerEmail.toLowerCase() === profile.email.toLowerCase())
+  );
+  // Details skipped at sign-up. Show the prompt until the key ones are filled in.
+  const mine = {
+    client: bundle.clients.find((c) => c.userId === profile.uid),
+    funding: bundle.fundingRecipients.find((f) => f.userId === profile.uid),
+    company: bundle.companies[0],
+  };
+  const profileIncomplete =
+    (role === "client" && mine.client && (!mine.client.phone || !mine.client.city)) ||
+    (role === "funding_recipient" && mine.funding && !mine.funding.idNumber) ||
+    (role === "company_admin" && mine.company && (!mine.company.phone || !mine.company.address));
+  const hasDownloads = bundle.documents.some((d) => d.storagePath);
+  const hasWallet = (profile.walletAddresses?.length ?? 0) > 0;
+  const added = [
+    ...(role === "company_admin" || role === "worker" ? STAFF_WORKFLOW_ACTIONS : []),
+    ...(role === "company_admin" ? ["Waive Case Item"] : []),
+    ...(hasDownloads ? ["Download Document"] : []),
+    ...(awaitingMe ? ["Sign Document"] : []),
+    ...(role !== "superadmin" && !hasWallet ? ["Link Wallet"] : []),
+  ].filter((action) => !workspace.primaryActions.includes(action));
+
+  return {
+    ...workspace,
+    tables,
+    primaryActions: [...(profileIncomplete ? ["Complete Profile"] : []), ...workspace.primaryActions, ...added],
+  };
+}
+
+function buildBaseWorkspace(
   role: WorkspaceRole,
   profile: UserProfile,
   bundle: FirestoreBundle
-): WorkspaceMockData {
+): WorkspaceView {
   switch (role) {
     case "superadmin":
       return buildSuperadminWorkspace(profile, bundle);
@@ -839,33 +949,36 @@ function buildWorkspaceFromFirestore(
     case "worker":
       return buildWorkerWorkspace(profile, bundle);
     default:
-      return getWorkspaceMockData(role, profile);
+      throw new Error(`No workspace is defined for role "${role}".`);
   }
 }
 
+function buildWorkspaceFromFirestore(
+  role: WorkspaceRole,
+  profile: UserProfile,
+  bundle: FirestoreBundle
+): WorkspaceView {
+  return withWorkflow(role, profile, bundle, buildBaseWorkspace(role, profile, bundle));
+}
+
 export function useWorkspaceData(role: WorkspaceRole, profile: UserProfile) {
-  const [workspace, setWorkspace] = useState<WorkspaceMockData>(() => getWorkspaceMockData(role, profile));
+  const [workspace, setWorkspace] = useState<WorkspaceView | null>(null);
   const [loading, setLoading] = useState(true);
-  const [source, setSource] = useState<"firestore" | "mock">("mock");
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
 
     try {
-      const bundle = await readPlatformBundle();
+      const { bundle } = await apiFetch<{ bundle: FirestoreBundle }>("/api/workspace");
 
-      if (!hasWorkspaceData(role, profile, bundle)) {
-        setWorkspace(getWorkspaceMockData(role, profile));
-        setSource("mock");
-        return;
-      }
-
-      setWorkspace(buildWorkspaceFromFirestore(role, profile, bundle));
-      setSource("firestore");
-    } catch (error) {
-      console.error("Failed to load workspace data from Firestore", error);
-      setWorkspace(getWorkspaceMockData(role, profile));
-      setSource("mock");
+      // No record for this account yet: report it honestly instead of inventing data.
+      setWorkspace(hasWorkspaceData(role, profile, bundle) ? buildWorkspaceFromFirestore(role, profile, bundle) : null);
+    } catch (err) {
+      console.error("Failed to load workspace data", err);
+      setWorkspace(null);
+      setError(err instanceof Error ? err.message : "We could not load your workspace.");
     } finally {
       setLoading(false);
     }
@@ -875,10 +988,5 @@ export function useWorkspaceData(role: WorkspaceRole, profile: UserProfile) {
     void load();
   }, [load]);
 
-  return {
-    workspace,
-    loading,
-    source,
-    reload: load,
-  };
+  return { workspace, loading, error, reload: load };
 }
